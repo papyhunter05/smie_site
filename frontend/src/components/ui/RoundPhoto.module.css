@@ -1,0 +1,10 @@
+.wrap { position: relative; width: min(100%, 520px); margin-inline: auto; }   /* mobile */
+.photo {
+  display: block; width: 100%; height: auto;
+  aspect-ratio: 800 / 776;               /* le format exact de la maquette */
+  object-fit: cover; border-radius: 50%;
+}
+
+@media (min-width: 1024px) {
+  .wrap { width: var(--round-size); margin: 0; }
+}

@@ -1,0 +1,61 @@
+.section {
+  position: relative;
+  overflow: hidden;                          /* la plante est coupée par le bas de la section */
+  padding: clamp(3rem, 6vw, 7rem) 0 clamp(9rem, 15vw, 17rem);
+  background: var(--color-blue-dark);
+  color: var(--color-white);
+}
+.inner { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; }
+
+.title {
+  font-size: clamp(2.25rem, 1rem + 2.9vw, 4rem);
+  font-weight: 800; font-style: italic; letter-spacing: -0.035em; line-height: 1;
+}
+.title em { color: var(--color-blue-light); }
+.intro { max-width: 52rem; margin: 1rem 0 1.75rem; font-size: 0.9rem; opacity: 0.92; }
+
+/* Mobile : 3 tuiles sur une ligne, la carte showroom en dessous */
+.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; width: 100%; max-width: 32rem; }
+.cell { display: flex; }
+.cellShowroom { grid-column: 1 / -1; }
+
+.tile {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.25rem; min-height: 104px; padding: 0.75rem 0.4rem;
+  border: 2px solid; border-radius: 6px; text-align: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.tile:hover { transform: translateY(-3px); }
+.tile:focus-visible { outline: 3px solid var(--color-white); outline-offset: 2px; }
+.tile svg { font-size: 1.4rem; }
+.label { font-size: 0.8rem; font-weight: 600; }
+.value { font-size: 0.65rem; opacity: 0.85; overflow-wrap: anywhere; }
+
+.whatsapp { background: rgb(1 139 69 / 0.45); border-color: var(--color-green); }
+.whatsapp:hover { background: rgb(1 139 69 / 0.65); }
+.phone { background: rgb(255 255 255 / 0.38); border-color: var(--color-white); }
+.phone:hover { background: rgb(255 255 255 / 0.5); }
+.email { background: rgb(184 22 29 / 0.4); border-color: var(--color-red); }
+.email:hover { background: rgb(184 22 29 / 0.6); }
+
+.showroom {
+  flex: 1; display: flex; align-items: flex-start; gap: 0.5rem;
+  padding: 0.9rem 1rem; text-align: left; font-size: 0.75rem; line-height: 1.35;
+  border: 1px solid rgb(4 158 239 / 0.55); border-radius: 6px; background: rgb(4 158 239 / 0.08);
+}
+.pin { flex: none; margin-top: 2px; color: var(--color-blue-light); }
+.showroom a { text-decoration: underline; text-underline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .row { display: flex; justify-content: center; gap: 0.75rem; max-width: none; }
+  .cell { flex: 0 0 auto; width: clamp(104px, 7vw, 140px); }
+  .cellShowroom { width: clamp(220px, 15vw, 300px); }
+}
+
+/* Plante */
+.plant {
+  position: absolute; z-index: 0; left: 50%; bottom: 0;
+  width: min(94vw, calc(48vw + 240px), 960px); transform: translateX(-50%);
+  pointer-events: none;
+}
+.plant img { display: block; width: 100%; height: auto; }

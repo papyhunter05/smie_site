@@ -1,0 +1,67 @@
+.shell { min-height: 100dvh; }
+
+/* Barre du haut : mobile seulement */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 0.5rem;
+  height: var(--admin-topbar-height); padding: 0 0.75rem;
+  background: var(--color-blue-dark); color: #fff;
+}
+.burger { display: grid; place-items: center; width: 44px; height: 44px; background: none; border: 0; color: inherit; cursor: pointer; }
+.topbarTitle { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; letter-spacing: -0.01em; }
+.topbarLogo { width: 32px; height: 32px; border-radius: 50%; object-fit: contain; }
+
+/* Menu latéral : tiroir sur mobile */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 50;
+  display: flex; flex-direction: column; gap: 1.5rem;
+  width: min(var(--admin-sidebar-width), 85vw); padding: 1.25rem 1rem;
+  background: var(--color-blue-dark); color: #fff;
+  transform: translateX(-100%); visibility: hidden;
+  transition: transform 0.25s ease, visibility 0.25s;
+}
+.sidebar.open { transform: none; visibility: visible; }
+.overlay { position: fixed; inset: 0; z-index: 40; border: 0; background: rgb(15 39 67 / 0.55); cursor: pointer; }
+
+.brand { display: flex; align-items: center; gap: 0.8rem; padding: 0.25rem 0.5rem 0.9rem; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.brandLogo { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 50%; object-fit: contain; }
+.brandSub { color: #fff; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+
+.nav { flex: 1; }
+.nav ul { display: grid; gap: 0.25rem; }
+.link {
+  display: flex; align-items: center; gap: 0.75rem;
+  min-height: 44px; padding: 0.6rem 0.85rem; border-radius: 8px;
+  color: rgb(255 255 255 / 0.78); font-size: 0.9rem; font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.link svg { font-size: 1.15rem; }
+.link:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
+.link:focus-visible, .burger:focus-visible { outline: 3px solid var(--color-blue-light); outline-offset: 2px; }
+.active { background: rgb(4 158 239 / 0.18); color: #fff; box-shadow: inset 3px 0 0 var(--color-blue-light); }
+
+.sidebarFooter { display: grid; gap: 0.25rem; padding-top: 0.75rem; border-top: 1px solid rgb(255 255 255 / 0.12); }
+.footerLink {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 44px;
+  padding: 0.6rem 0.85rem; border: 0; border-radius: 8px; background: none;
+  color: rgb(255 255 255 / 0.78); font-size: 0.85rem; text-align: left; cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.footerLink:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
+.footerLink:focus-visible { outline: 3px solid var(--color-blue-light); outline-offset: 2px; }
+
+.main { padding: 1.5rem 1rem 3rem; }
+.content { max-width: 1200px; margin-inline: auto; }
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .shell { display: grid; grid-template-columns: var(--admin-sidebar-width) 1fr; }
+  .topbar, .overlay { display: none; }
+  .sidebar {
+    position: sticky; top: 0; z-index: auto;
+    width: auto; height: 100dvh;
+    transform: none; visibility: visible; transition: none;
+  }
+  .main { padding: 2.5rem clamp(1.5rem, 3vw, 3rem) 4rem; }
+}
+

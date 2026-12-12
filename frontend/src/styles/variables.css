@@ -1,0 +1,29 @@
+:root {
+  /* Couleurs de la marque */
+  --color-blue-light: #049EEF;
+  --color-red: #B8161D;
+  --color-blue-dark: #0F2743;
+  --color-green: #018B45;
+
+  /* Neutres (estimés sur la maquette, à confirmer) */
+  --color-bg-soft: #EEF5F9;
+  --color-white: #FFFFFF;
+  --color-text: #0F2743;
+
+  /* Typo */
+  --font-main: "Inter Variable", system-ui, sans-serif;
+
+  /* Marge latérale : 126px sur la maquette de 1440px, proportionnelle en dessous */
+  --gutter: max(1rem, 8.75vw); /* 126px à 1440px, proportionnel sur tous les écrans */
+  --content-max: 1188px; /* 1440 - 2 × 126 */
+
+  --radius: 8px;
+  --header-height: 72px;
+
+  --round-size: 41.67vw; /* 800px sur une frame de 1920px */
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 10rem; }
+}
+

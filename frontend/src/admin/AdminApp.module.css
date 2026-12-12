@@ -1,0 +1,13 @@
+.root {
+  --admin-bg: #F1F6FA;
+  --admin-surface: #FFFFFF;
+  --admin-border: #DDE5EC;
+  --admin-muted: #5B6B7C;
+  --admin-shadow: 0 2px 12px rgb(15 39 67 / 0.08);
+  --admin-sidebar-width: 264px;
+  --admin-topbar-height: 60px;
+
+  min-height: 100dvh;
+  background: var(--admin-bg);
+  color: var(--color-blue-dark);
+}

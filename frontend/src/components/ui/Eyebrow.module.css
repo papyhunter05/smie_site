@@ -1,0 +1,10 @@
+.eyebrow {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.red { color: var(--color-red); }
+.dark { color: var(--color-blue-dark); }
+.flag {
+  width: 26px; height: 13px;
+  background: linear-gradient(90deg, #008C45 0 33.33%, #F4F5F0 33.33% 66.66%, #CD212A 66.66% 100%);
+}

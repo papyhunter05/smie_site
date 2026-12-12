@@ -1,0 +1,68 @@
+.section {
+  position: relative;
+  overflow-x: clip;                      /* la barquette et les glissements ne créent jamais de barre horizontale */
+  padding: clamp(2.5rem, 4.7vw, 5.5rem) 0;
+  background: var(--color-white);
+}
+.inner { display: grid; gap: 2rem; align-items: center; }
+
+.logo { width: min(100%, 440px); margin-inline: auto; }
+.logo img { display: block; width: 100%; height: auto; }
+
+.text { max-width: 36rem; }
+.eyebrow {
+  display: flex; align-items: center; gap: 0.6rem;
+  color: var(--color-red); font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.2em; text-transform: uppercase;
+}
+.flag {
+  width: 28px; height: 14px;
+  background: linear-gradient(90deg, #008C45 0 33.33%, #F4F5F0 33.33% 66.66%, #CD212A 66.66% 100%);
+}
+.title {
+  margin: 0.4rem 0 1.25rem;
+  font-size: clamp(2.25rem, 1rem + 3.4vw, 4.4rem);
+  font-weight: 800; letter-spacing: -0.045em; line-height: 0.98;
+}
+.title span, .title em { display: block; }
+.title em { color: var(--color-red); font-style: italic; }
+.desc { font-size: 0.95rem; line-height: 1.4; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+/* Barquette : masquée sur mobile (décorative, et elle n'est alors pas téléchargée) */
+.tray { display: none; }
+
+@media (min-width: 900px) {
+  .inner { grid-template-columns: 1.55fr 1fr; gap: clamp(2rem, 3vw, 4rem); }
+  .logo { width: min(100%, 37.5vw); }
+  .text { --shift: 60px; }               /* le texte vient de plus loin sur desktop */
+
+  .tray {
+    display: block; position: absolute; z-index: 1;
+    top: -7.5vw; left: -3vw; width: 23vw; /* déborde sur la section précédente */
+    pointer-events: none;
+  }
+  .trayRotation { transform: rotate(-45deg); transform-origin: center; }
+  .trayReveal { --shift: 140px; }
+  .tray img { display: block; width: 100%; height: auto; }
+}
+
+/* Animations (si le visiteur ne les a pas désactivées) */
+@media (prefers-reduced-motion: no-preference) {
+  .trayReveal[data-inview='true'] img { animation: float 7s ease-in-out 1s infinite; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-10px) rotate(1.2deg); }
+}
+
+/* Parallaxe au défilement : CSS pur, desktop uniquement */
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    .tray { animation: drift linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@keyframes drift {
+  from { transform: translateY(-40px); }
+  to   { transform: translateY(40px); }
+}

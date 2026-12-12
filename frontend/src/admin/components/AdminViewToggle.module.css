@@ -1,0 +1,42 @@
+.toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: #f3f5f7;
+}
+
+.toggle button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-muted);
+  cursor: pointer;
+}
+
+.toggle button:hover {
+  color: var(--color-blue-dark);
+}
+
+.toggle button:focus-visible {
+  outline: 2px solid var(--color-blue-light);
+  outline-offset: 1px;
+}
+
+.toggle svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.toggle .active {
+  background: #fff;
+  color: var(--color-blue-dark);
+  box-shadow: 0 1px 4px rgb(15 39 67 / 0.12);
+}

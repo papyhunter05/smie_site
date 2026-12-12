@@ -1,0 +1,17 @@
+.page { display: grid; place-items: center; min-height: 100dvh; padding: 1.5rem 1rem; }
+.card {
+  display: grid; gap: 1rem; width: min(100%, 380px); padding: 2rem;
+  background: var(--admin-surface); border: 1px solid var(--admin-border);
+  border-radius: 12px; box-shadow: var(--admin-shadow);
+}
+.logo { width: 82px; height: 82px; justify-self: center; border-radius: 50%; object-fit: contain; }
+.title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; text-align: center; }
+.subtitle { margin-top: -0.6rem; color: var(--color-blue-light); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-align: center; text-transform: uppercase; }
+.field { display: grid; gap: 0.35rem; font-size: 0.85rem; font-weight: 600; }
+.field input {
+  min-height: 44px; padding: 0.6rem 0.8rem;
+  border: 1px solid var(--admin-border); border-radius: 8px;
+  background: #fff; color: var(--color-blue-dark); font-weight: 400;
+}
+.field input:focus-visible { outline: 3px solid var(--color-blue-light); outline-offset: 1px; }
+.error { padding: 0.6rem 0.8rem; border-radius: 8px; background: rgb(184 22 29 / 0.1); color: var(--color-red); font-size: 0.85rem; }

@@ -1,0 +1,44 @@
+.section { padding: clamp(2.5rem, 5vw, 6rem) 0; background: var(--color-white); }
+
+.title {
+  text-align: center;
+  font-size: clamp(2rem, 1rem + 3.6vw, 4.25rem);
+  font-weight: 800; letter-spacing: -0.04em; line-height: 1.05;
+}
+.title span { color: var(--color-green); }
+
+.list {
+  --circle: clamp(96px, 7.7vw, 160px);        /* 148px sur la maquette de 1920px */
+  display: grid; gap: 2.5rem 1.5rem;
+  max-width: 82rem; margin: 2.5rem auto 0;
+  list-style: none; padding: 0;
+}
+.step { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+.circle {
+  display: grid; place-items: center;
+  width: var(--circle); height: var(--circle);
+  border: 1px solid #d9dee4; border-radius: 50%;
+  color: var(--color-red);
+  font-size: calc(var(--circle) * 0.66); font-weight: 700; line-height: 1;
+}
+.stepTitle {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 0.85rem + 0.45vw, 1.25rem); font-weight: 700; line-height: 1.2;
+}
+.text { max-width: 17rem; margin-top: 0.5rem; font-size: 0.8rem; line-height: 1.35; }
+
+@media (min-width: 600px) { .list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 900px) { .list { grid-template-columns: repeat(4, 1fr); } }
+
+/* Animation : le chiffre « pop » avec un petit rebond, juste après l'arrivée de l'étape */
+@media (prefers-reduced-motion: no-preference) {
+  .step[data-inview='true'] .circle {
+    animation: popNum 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 200ms);
+  }
+}
+@keyframes popNum {
+  from { transform: scale(0.6); }
+  to   { transform: scale(1); }
+}

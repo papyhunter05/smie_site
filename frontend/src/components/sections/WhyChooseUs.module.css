@@ -1,0 +1,81 @@
+.why {
+  position: relative;
+  padding: 0 0 4.5rem;
+  background: var(--color-blue-light);
+  color: var(--color-blue-dark);
+}
+
+/* La vague : posée juste au-dessus de la section, même bleu, passe sous la photo du dessus */
+.wave {
+  position: absolute; z-index: 1;
+  left: 0; bottom: calc(100% - 1px);     /* 1px de recouvrement : aucune ligne visible */
+  display: block; width: 100%; height: auto;
+  pointer-events: none;
+}
+
+.inner { display: grid; gap: 2.5rem; align-items: center; }
+
+.title {
+  margin-bottom: 1.75rem;
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  font-weight: 800; letter-spacing: -0.035em; line-height: 1.02;
+}
+.title span, .title em { display: block; }
+.title em { color: var(--color-white); font-style: italic; }
+
+.list { display: grid; gap: 1.25rem; max-width: 34rem; }
+.item { font-size: 0.85rem; }
+.itemTitle { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; font-size: 0.95rem; font-weight: 700; }
+
+.dot {
+  flex: none; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 6px; background: var(--color-white);
+}
+.dot::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--color-green); }
+
+.media { position: relative; }
+.mediaInner { position: relative; width: min(100%, 520px); margin-inline: auto; }
+.photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+
+@media (min-width: 1024px) {
+  .why { padding: 0 0 5.5rem; }
+  .inner { grid-template-columns: 1fr var(--round-size); gap: clamp(2rem, 4vw, 4rem); }
+  .media { justify-self: end; }
+}
+
+/* Animations (uniquement si le visiteur ne les a pas désactivées) */
+@media (prefers-reduced-motion: no-preference) {
+  /* n°5 : la vague monte */
+  .wave {
+    opacity: 0; transform: translateX(-100%);
+    transition: opacity 0.5s ease, transform 1.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .why[data-inview='true'] .wave { opacity: 1; transform: translateX(0); }
+  
+  /* n°3 : la pastille verte fait un petit « pop » */
+  .why[data-inview='true'] .dot {
+    animation: pop 0.45s ease both;
+    animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+  }
+}
+@keyframes pop {
+  0%   { transform: scale(0); }
+  70%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* n°6 : parallaxe, ici la photo monte plus vite que le texte (desktop, CSS pur) */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .media {
+      animation: driftFast linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes driftFast {
+  from { transform: translateY(36px); }
+  to   { transform: translateY(-36px); }
+}

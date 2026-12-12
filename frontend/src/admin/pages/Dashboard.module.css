@@ -1,0 +1,25 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+.card {
+  display: grid; gap: 0.35rem; padding: 1.25rem;
+  background: var(--admin-surface); border: 1px solid var(--admin-border);
+  border-radius: 10px; box-shadow: var(--admin-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgb(15 39 67 / 0.12); }
+.card:focus-visible { outline: 3px solid var(--color-blue-light); outline-offset: 2px; }
+.icon {
+  display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 0.5rem;
+  border-radius: 10px; background: rgb(4 158 239 / 0.12); color: var(--color-blue-light); font-size: 1.25rem;
+}
+.value { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.label { color: var(--admin-muted); font-size: 0.85rem; }
+
+.status {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.85rem;
+  border-radius: 999px; background: var(--admin-surface); border: 1px solid var(--admin-border);
+  font-size: 0.8rem; font-weight: 600;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #9aa7b4; }
+.up .dot { background: var(--color-green); }
+.down .dot { background: var(--color-red); }
+.down { color: var(--color-red); }

@@ -1,0 +1,103 @@
+/* ---------- Barre supérieure (desktop uniquement) ---------- */
+.topbar { display: none; background: var(--color-blue-light); color: var(--color-white); font-size: 0.75rem; }
+.topbarInner { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+.topbarInner a { display: inline-flex; align-items: center; gap: 0.4rem; }
+.contacts { display: flex; align-items: center; gap: 1.25rem; }
+.socials { display: flex; gap: 0.75rem; font-size: 0.9rem; }
+
+/* ---------- Header ---------- */
+.header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--color-white);
+  box-shadow: 0 2px 8px rgb(15 39 67 / 0.08);
+}
+.bar { display: flex; align-items: center; justify-content: space-between; height: var(--header-height); }
+
+.logo { display: block; width: 48px; height: 48px; }
+.logo img { width: 100%; height: 100%; object-fit: contain; }
+
+.burger {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  background: none; border: 0; color: var(--color-blue-dark); cursor: pointer;
+}
+
+/* ---------- Menu mobile : panneau sous le header ---------- */
+.nav {
+  position: absolute; top: 100%; left: 0; right: 0;
+  max-height: calc(100dvh - var(--header-height));
+  overflow-y: auto;
+  padding: 0.5rem var(--gutter) 1.5rem;
+  background: var(--color-white);
+  box-shadow: 0 12px 24px rgb(15 39 67 / 0.12);
+  opacity: 0; visibility: hidden; transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+.nav.open { opacity: 1; visibility: visible; transform: none; }
+.list { display: flex; flex-direction: column; }
+.link { display: block; padding: 0.85rem 0; font-weight: 500; border-bottom: 1px solid #e6edf3; }
+.link.active { color: var(--color-green); }
+.indicator { display: none; }
+.spacer { display: none; }
+
+/* ---------- Desktop ---------- */
+@media (min-width: 1024px) {
+  .topbar { display: block; }
+  .burger { display: none; }
+
+  .logo {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 80px;                 /* = diamètre du cercle + 2 × épaisseur */
+  height: 88px;                /* = marge haute + diamètre + épaisseur */
+  padding: 14px 6px 6px;       /* haut (place pour le drapeau) / côtés / bas */
+  background: var(--color-blue-light);
+  border-radius: 0 0 40px 40px; /* = largeur / 2 : demi-cercle parfait */
+  z-index: 2;
+}
+.logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--color-white);
+  border-radius: 50%;
+}
+.logo::before {
+  content: '';
+  position: absolute;
+  top : 0px;
+  left: 50%; 
+  transform: translateX(-50%);
+  width: 80px; height: 4px; 
+  border-radius: 2px;
+  background: linear-gradient(90deg, #008C45 0 33.33%, #F4F5F0 33.33% 66.66%, #CD212A 66.66% 100%);
+}
+  .nav {
+    position: relative; top: 0; left: auto; right: auto;
+    display: grid; grid-template-columns: 1fr 110px 1fr; align-items: center;
+    width: 100%; max-height: none; overflow: visible; padding: 0;
+    background: none; box-shadow: none;
+    opacity: 1; visibility: visible; transform: none;
+  }
+  .spacer { display: block; }
+  .list { flex-direction: row; gap: 2rem; }
+  .nav > .list:first-of-type { justify-content: flex-end; }
+  .nav > .list:last-of-type { justify-content: flex-start; }
+  .link { padding: 0.5rem 0; border: 0; font-size: 0.9rem; position: relative; }
+  .link::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--color-green); transform: scaleX(0); transition: transform 0.2s ease;
+  }
+  .link:hover:not(.active)::after { transform: scaleX(1); }
+  .indicator {
+    display: block; position: absolute; z-index: 0; left: 0; top: 0;
+    width: var(--indicator-width); height: 2px;
+    background: var(--color-green); pointer-events: none;
+    transform: translate(var(--indicator-x), var(--indicator-y));
+  }
+  .indicatorAnimated {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.35s ease, opacity 0.15s ease;
+  }
+}

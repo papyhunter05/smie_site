@@ -1,0 +1,39 @@
+.footer { background: var(--color-blue-dark); color: #dbe6f1; padding: 3rem 0 1.5rem; font-size: 0.95rem; }
+.footer a:hover { color: var(--color-white); }
+
+.top { display: grid; gap: 2.5rem; }
+.cards { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }
+.card {
+  display: grid; gap: 0.25rem; padding: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.2); border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+.card:hover { background: rgb(255 255 255 / 0.06); }
+.cardLight { background: var(--color-white); color: var(--color-blue-dark); }
+.cardLight:hover { background: #f0f5f9; color: var(--color-blue-dark) !important; }
+.cardLabel { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.5rem; }
+.cardValue { font-weight: 600; font-size: 1.05rem; overflow-wrap: anywhere; }
+.hours { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 1rem; }
+.hours a, .mapLinks a { text-decoration: underline; display: inline-flex; align-items: center; gap: 0.2rem; }
+
+.heading { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9fb6cc; margin-bottom: 0.75rem; }
+.address { display: grid; font-style: normal; gap: 0.15rem; }
+.mapLinks { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0.75rem 0 1rem; }
+.map { width: 100%; height: 220px; border: 0; border-radius: 4px; }
+
+.middle { display: grid; gap: 2rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid rgb(255 255 255 / 0.15); }
+.plainList { display: grid; gap: 0.5rem; }
+.plainList a { text-decoration: underline; text-underline-offset: 3px; }
+.twoCols { grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+.socials { display: flex; gap: 0.5rem; }
+.socials a {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border: 1px solid rgb(255 255 255 / 0.25); border-radius: 4px;
+}
+.legal { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.15); font-size: 0.8rem; color: #9fb6cc; }
+
+@media (min-width: 640px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) {
+  .top { grid-template-columns: 1.1fr 1fr; gap: 4rem; }
+  .middle { grid-template-columns: 1fr 1fr 1.6fr; }
+}
