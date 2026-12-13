@@ -2,6 +2,7 @@ import Container from '../ui/Container.jsx'
 import useInView from '../../hooks/useInView.js'
 import { whyUs } from '../../data/whyUs.js'
 import { useSiteContent } from '../../hooks/useSiteContent.js'
+import { getYearsOfExperience } from '../../data/stats.js'
 import photo from '../../assets/about/why-photo.webp'
 import styles from './WhyChooseUs.module.css'
 import RoundPhoto from '../ui/RoundPhoto.jsx'
@@ -27,7 +28,7 @@ export default function WhyChooseUs() {
               <li key={item.title} className={`${styles.item} reveal-left`} style={{ '--i': i + 1 }}>
                 <h3 className={styles.itemTitle}>
                   <span className={styles.dot} aria-hidden="true" />
-                  {item.title}
+                  {i === 0 ? `${getYearsOfExperience()} ans ${item.title}` : item.title}
                 </h3>
                 <p>{item.text}</p>
               </li>

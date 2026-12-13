@@ -1,6 +1,7 @@
 import Container from '../ui/Container.jsx'
 import useCountUp from '../../hooks/useCountUp.js'
-import { stats } from '../../data/stats.js'
+import { getStats } from '../../data/stats.js'
+import { company as defaultCompany } from '../../data/company.js'
 import { useSiteContent } from '../../hooks/useSiteContent.js'
 import blueLine from '../../assets/blue-line.svg'
 import styles from './StatsBar.module.css'
@@ -20,8 +21,8 @@ function Stat({ value, label, pad = 0 }) {
 }
 
 export default function StatsBar() {
-  const siteStats = useSiteContent('stats', stats)
-
+  const company = useSiteContent('company', defaultCompany)
+  const stats = getStats(company)
   return (
     <section className={styles.bar} aria-label="SMIE en chiffres">
       <img className={`${styles.line} ${styles.lineTop}`} src={blueLine} alt="" aria-hidden="true" decoding="async" loading="lazy" />
@@ -29,7 +30,7 @@ export default function StatsBar() {
 
       <Container className={styles.content}>
         <ul className={styles.list}>
-          {siteStats.map((s) => <Stat key={s.label} {...s} />)}
+          {stats.map((s) => <Stat key={s.label} {...s} />)}
         </ul>
       </Container>
     </section>

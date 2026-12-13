@@ -30,7 +30,7 @@ export const categoryHeroes = {
   equipment: {
     eyebrow: 'Équipement',
     titleLines: ['Équipement', 'professionnel.'],
-    text: 'Un équipement professionnel doit tourner tous les jours. Vous pouvez voir nos équipements en showroom de Morarano Alarobia avant de choisir. Notre équipe à Madagascar les installe, les met en service et reste votre interlocuteur après la vente : entretien, dépannage et pièces.',
+    text: 'Un équipement professionnel doit tourner tous les jours. Vous pouvez voir nos équipements dans notre showroom avant de choisir. Notre équipe à Madagascar les installe, les met en service et reste votre interlocuteur après la vente : entretien, dépannage et pièces.',
     features: [
       {
         title: 'Visite technique',

@@ -1,4 +1,9 @@
-.shell { min-height: 100dvh; }
+.shell { position: relative; min-height: 100dvh; isolation: isolate; }
+.backgroundPlant {
+  position: fixed; right: -20rem; bottom: -1rem; z-index: -1;
+  width: min(78vw, 860px); height: auto; opacity: 0.95;
+  pointer-events: none; user-select: none;
+}
 
 /* Barre du haut : mobile seulement */
 .topbar {
@@ -50,7 +55,7 @@
 .footerLink:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
 .footerLink:focus-visible { outline: 3px solid var(--color-blue-light); outline-offset: 2px; }
 
-.main { padding: 1.5rem 1rem 3rem; }
+.main { position: relative; z-index: 1; padding: 1.5rem 1rem 3rem; }
 .content { max-width: 1200px; margin-inline: auto; }
 
 /* Desktop */
@@ -63,5 +68,9 @@
     transform: none; visibility: visible; transition: none;
   }
   .main { padding: 2.5rem clamp(1.5rem, 3vw, 3rem) 4rem; }
+}
+
+@media (max-width: 600px) {
+  .backgroundPlant { right: -6rem; bottom: -5rem; width: min(128vw, 620px); opacity: 0.42; }
 }
 

@@ -48,8 +48,17 @@
   gap: 0.75rem; padding-top: 0.75rem;
 }
 .productCard {
+  position: relative;
   height: 100%; overflow: hidden; border-radius: 6px;
   background: var(--color-white); color: var(--color-blue-dark);
+}
+.productTypeBadge {
+  position: absolute; top: 16px; right: -34px; z-index: 1;
+  width: 128px; padding: 0.28rem 0.5rem;
+  background: var(--color-red); color: var(--color-white);
+  font-size: 0.58rem; font-weight: 800; letter-spacing: 0.09em; line-height: 1.2; text-align: center;
+  transform: rotate(45deg);
+  text-transform: uppercase;
 }
 .productCard > img, .imageFallback { display: grid; width: 100%; aspect-ratio: 1.35; object-fit: contain; background: #f3f1eb; }
 .imageFallback { place-items: center; color: #697788; font-size: 0.8rem; }

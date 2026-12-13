@@ -8,12 +8,13 @@ import styles from './Footer.module.css'
 
 const companyLinks = [
   { to: '/qui-sommes-nous', label: 'Qui sommes-nous' },
+  { to: '/actualites', label: 'Actualités' },
   { to: '/produits/alimentaire', label: 'Alimentaire' },
   { to: '/produits/equipement', label: 'Équipement professionnel' },
-  { to: '/marques', label: 'Nos marques' },
-  { to: '/grande-distribution', label: 'Grande distribution' },
-  { to: '/travailler-avec-nous', label: 'Travailler avec nous' },
-  { to: '/devenir-fournisseur', label: 'Devenir fournisseur' },
+  { to: '/produits#brands-title', label: 'Nos marques' },
+  { to: '/contact?subject=Grande%20distribution', label: 'Grande distribution' },
+  { to: '/contact?subject=Candidature', label: 'Travailler avec nous' },
+  { to: '/contact?subject=Devenir%20fournisseur', label: 'Devenir fournisseur' },
 ]
 
 export default function Footer() {
@@ -42,7 +43,7 @@ export default function Footer() {
             </div>
             <p className={styles.hours}>
               <LuMapPin aria-hidden="true" /> {company.hours.split('. ')[0]}.{' '}
-              <a href={company.directionsHref} target="_blank" rel="noopener noreferrer">
+              <a href={company.directionsHref}>
                 Itinéraire <LuArrowUpRight aria-hidden="true" />
               </a>
             </p>
@@ -56,8 +57,8 @@ export default function Footer() {
               <span>{company.hours}</span>
             </address>
             <p className={styles.mapLinks}>
-              <a href={company.directionsHref} target="_blank" rel="noopener noreferrer">Itinéraire <LuArrowUpRight aria-hidden="true" /></a>
-              <a href={company.directionsHref} target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps <LuArrowUpRight aria-hidden="true" /></a>
+              <a href={company.directionsHref}>Itinéraire <LuArrowUpRight aria-hidden="true" /></a>
+              <a href={company.googleDirectionsHref} target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps <LuArrowUpRight aria-hidden="true" /></a>
             </p>
             {company.mapEmbedSrc && (
               <iframe

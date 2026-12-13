@@ -1,9 +1,7 @@
-import { YEARS } from './stats.js'
-
-export const whyUs = [
+﻿export const whyUs = [
   {
-    title: `${YEARS} ans d’expérience`,
-    text: 'Depuis 1994, nous importons et distribuons des produits italiens à Madagascar : nous connaissons les besoins des hôtels, des restaurants et de la grande distribution.',
+    title: 'd’expérience',
+    text: 'Nous importons et distribuons des produits italiens à Madagascar : nous connaissons les besoins des hôtels, des restaurants et de la grande distribution.',
   },
   {
     title: 'Grandes marques italiennes',

@@ -13,20 +13,31 @@ import { AdminCard, AdminCardActions, AdminCardGrid } from '../components/AdminC
 import AdminFeaturedToggle from '../components/AdminFeaturedToggle.jsx'
 import AdminImage from '../components/AdminImage.jsx'
 import AdminStats from '../components/AdminStats.jsx'
+import AdminToast from '../components/AdminToast.jsx'
 import AdminViewToggle from '../components/AdminViewToggle.jsx'
 import styles from './Products.module.css'
 
 const PRODUCTS_KEY = ['/api/produits']
 const BRANDS_KEY = ['/api/marques']
-const CATEGORIES_KEY = ['/api/categories']
+const TYPES_KEY = ['/api/produits/types']
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? ''
 const PRODUCT_LIST_COLUMNS = [
   { key: 'product', label: 'Produit' },
   { key: 'brand', label: 'Marque' },
-  { key: 'category', label: 'Catégorie' },
+  { key: 'type', label: 'Type' },
   { key: 'featured', label: 'Mise en avant' },
   { key: 'actions', label: 'Actions' },
 ]
+
+function replaceProductInCache(current, updatedProduct) {
+  const replace = (items) => items.map((product) => product.id === updatedProduct.id ? updatedProduct : product)
+  if (Array.isArray(current)) return replace(current)
+  if (!current || typeof current !== 'object') return current
+  for (const key of ['data', 'items', 'rows']) {
+    if (Array.isArray(current[key])) return { ...current, [key]: replace(current[key]) }
+  }
+  return current
+}
 
 function ProductActions({ product, busy, onEdit, onDelete }) {
   return (
@@ -54,7 +65,7 @@ function ProductActions({ product, busy, onEdit, onDelete }) {
   )
 }
 
-function ProductCard({ product, brandName, categoryName, busy, onEdit, onDelete, onToggleFeatured }) {
+function ProductCard({ product, brandName, typeName, busy, onEdit, onDelete, onToggleFeatured }) {
   const photoSrc = product.imageUrl ? `${API_BASE_URL}${product.imageUrl}` : ''
 
   return (
@@ -80,7 +91,7 @@ function ProductCard({ product, brandName, categoryName, busy, onEdit, onDelete,
 
       <div className={styles.details}>
         <span className={styles.taxonomy}>{brandName ?? 'Sans marque'}</span>
-        <span className={styles.taxonomy}>{categoryName ?? 'Sans catégorie'}</span>
+        <span className={styles.taxonomy}>{typeName ?? 'À classer'}</span>
       </div>
       {product.description && <p className={styles.description}>{product.description}</p>}
 
@@ -96,7 +107,7 @@ function ProductCard({ product, brandName, categoryName, busy, onEdit, onDelete,
   )
 }
 
-function ProductRow({ product, brandName, categoryName, busy, onEdit, onDelete, onToggleFeatured }) {
+function ProductRow({ product, brandName, typeName, busy, onEdit, onDelete, onToggleFeatured }) {
   const photoSrc = product.imageUrl ? `${API_BASE_URL}${product.imageUrl}` : ''
 
   return (
@@ -111,7 +122,7 @@ function ProductRow({ product, brandName, categoryName, busy, onEdit, onDelete, 
         </div>
       </td>
       <td data-label="Marque">{brandName ?? 'Sans marque'}</td>
-      <td data-label="Catégorie">{categoryName ?? 'Sans catégorie'}</td>
+      <td data-label="Type">{typeName ?? 'À classer'}</td>
       <td className={styles.featuredCell} data-label="Mise en avant">
         <AdminFeaturedToggle
           featured={product.featured}
@@ -137,7 +148,7 @@ function ProductRow({ product, brandName, categoryName, busy, onEdit, onDelete, 
   )
 }
 
-function ProductDialog({ product, brands, categories, saving, error, onClose, onSave }) {
+function ProductDialog({ product, brands, types, lockedBrand, saving, error, onClose, onSave }) {
   const [slugEdited, setSlugEdited] = useState(Boolean(product))
   const [photoFile, setPhotoFile] = useState(null)
   const [photoPreview, setPhotoPreview] = useState('')
@@ -148,13 +159,15 @@ function ProductDialog({ product, brands, categories, saving, error, onClose, on
     name: product?.name ?? '',
     slug: product?.slug ?? '',
     description: product?.description ?? '',
-    brand: product?.brand ?? '',
-    category: product?.category ?? '',
+    brand: product?.brand ?? lockedBrand ?? '',
+    type: product?.type ?? '',
     featured: product?.featured ?? false,
     orderIndex: product?.orderIndex ?? 0,
   }))
   const currentPhotoSrc = product?.imageUrl ? `${API_BASE_URL}${product.imageUrl}` : ''
   const photoSrc = photoPreview || (!removePhoto ? currentPhotoSrc : '')
+  const selectedBrand = brands.find((brand) => brand.slug === form.brand)
+  const availableTypes = types.filter((item) => item.businessLine === 'food' ? selectedBrand?.isAlimentaire : selectedBrand?.isEquipement)
 
   useEffect(() => () => {
     if (photoPreview) URL.revokeObjectURL(photoPreview)
@@ -189,7 +202,7 @@ function ProductDialog({ product, brands, categories, saving, error, onClose, on
       slug: form.slug.trim().toLowerCase(),
       description: form.description.trim() || null,
       brand: form.brand || null,
-      category: form.category || null,
+      type: form.type || null,
       featured: form.featured,
       orderIndex: Number(form.orderIndex),
     }, { photoFile, removePhoto })
@@ -211,7 +224,7 @@ function ProductDialog({ product, brands, categories, saving, error, onClose, on
         <header className={styles.dialogHeader}>
           <div>
             <h2 id="product-dialog-title">{product ? 'Modifier le produit' : 'Ajouter un produit'}</h2>
-            <p>Associez le produit à une marque et une catégorie si nécessaire.</p>
+            <p>Choisissez une marque et le type de produit correspondant à son secteur.</p>
           </div>
           <button
             className={styles.iconButton}
@@ -258,20 +271,20 @@ function ProductDialog({ product, brands, categories, saving, error, onClose, on
               />
             </label>
             <label className={styles.field}>
-              <span>Marque</span>
-              <select value={form.brand} onChange={(event) => update('brand', event.target.value)}>
-                <option value="">Aucune marque</option>
-                {brands.map((brand) => (
+              <span>{lockedBrand ? 'Marque (fixée)' : 'Marque *'}</span>
+              <select required value={form.brand} disabled={Boolean(lockedBrand)} onChange={(event) => setForm((current) => ({ ...current, brand: event.target.value, type: '' }))}>
+                {!lockedBrand && <option value="">Choisir une marque</option>}
+                {brands.filter((brand) => !lockedBrand || brand.slug === lockedBrand).map((brand) => (
                   <option value={brand.slug} key={brand.id}>{brand.name}</option>
                 ))}
               </select>
             </label>
             <label className={styles.field}>
-              <span>Catégorie</span>
-              <select value={form.category} onChange={(event) => update('category', event.target.value)}>
-                <option value="">Aucune catégorie</option>
-                {categories.map((category) => (
-                  <option value={category.slug} key={category.id}>{category.name}</option>
+              <span>Type du produit *</span>
+              <select required value={form.type} onChange={(event) => update('type', event.target.value)} disabled={!selectedBrand}>
+                <option value="">{selectedBrand ? 'Choisir un type' : 'Choisissez d’abord une marque'}</option>
+                {availableTypes.map((item) => (
+                  <option value={item.value} key={item.value}>{item.label}</option>
                 ))}
               </select>
             </label>
@@ -313,7 +326,7 @@ function ProductDialog({ product, brands, categories, saving, error, onClose, on
                   <span>{photoFile ? 'Changer la sélection' : product?.imageUrl ? 'Changer la photo' : 'Ajouter une photo'}</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                     aria-label={product?.imageUrl ? 'Choisir une nouvelle photo de produit' : 'Choisir une photo de produit'}
                     disabled={saving}
                     onChange={handlePhotoChange}
@@ -377,7 +390,7 @@ function ProductDialog({ product, brands, categories, saving, error, onClose, on
 export default function Products() {
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState('')
+  const [typeFilter, setTypeFilter] = useState('')
   const [viewMode, setViewMode] = useState('list')
   const [searchParams, setSearchParams] = useSearchParams()
   const brandFilter = searchParams.get('brand') ?? ''
@@ -395,14 +408,18 @@ export default function Products() {
     queryFn: ({ signal }) => api('/api/marques', { signal }),
     select: asList,
   })
-  const categoriesQuery = useQuery({
-    queryKey: CATEGORIES_KEY,
-    queryFn: ({ signal }) => api('/api/categories', { signal }),
+  const typesQuery = useQuery({
+    queryKey: TYPES_KEY,
+    queryFn: ({ signal }) => api('/api/produits/types', { signal }),
     select: asList,
   })
   const brands = brandsQuery.data ?? []
-  const categories = categoriesQuery.data ?? []
+  const selectedBrand = brands.find((brand) => brand.slug === brandFilter)
+  const types = typesQuery.data ?? []
   const products = productsQuery.data ?? []
+  const scopedProducts = selectedBrand
+    ? products.filter((product) => product.brand === selectedBrand.slug)
+    : products
 
   const photoUploadMutation = useMutation({
     mutationFn: ({ id, file }) => api(`/api/produits/${id}/photo`, { method: 'PUT', body: file }),
@@ -454,11 +471,15 @@ export default function Products() {
     },
   })
   const featuredMutation = useMutation({
-    mutationFn: (product) => api(`/api/produits/${product.id}`, {
+    mutationFn: (product) => api(`/api/produits/${product.id}/featured`, {
       method: 'PUT',
       body: { featured: !product.featured },
     }),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
+      const updatedProduct = result?.data
+      if (updatedProduct) {
+        queryClient.setQueryData(PRODUCTS_KEY, (current) => replaceProductInCache(current, updatedProduct))
+      }
       await queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY })
       setFeedback({ type: 'success', message: 'Mise en avant mise à jour.' })
     },
@@ -469,19 +490,19 @@ export default function Products() {
     return (productsQuery.data ?? []).filter((product) => {
       const matchesTerm = !term || [product.name, product.slug, product.description]
         .some((value) => value?.toLocaleLowerCase('fr').includes(term))
-      const matchesCategory = !categoryFilter || product.category === categoryFilter
+      const matchesType = !typeFilter || product.type === typeFilter
       const matchesBrand = !brandFilter || product.brand === brandFilter
-      return matchesTerm && matchesCategory && matchesBrand
+      return matchesTerm && matchesType && matchesBrand
     })
-  }, [productsQuery.data, categoryFilter, brandFilter, search])
+  }, [productsQuery.data, typeFilter, brandFilter, search])
 
-  const isFormDataLoading = brandsQuery.isPending || categoriesQuery.isPending
-  const isFormDataError = brandsQuery.isError || categoriesQuery.isError
+  const isFormDataLoading = brandsQuery.isPending || typesQuery.isPending
+  const isFormDataError = brandsQuery.isError || typesQuery.isError
   const isPhotoBusy = photoUploadMutation.isPending || photoDeleteMutation.isPending
   const errorMessage = [
     productsQuery.error,
     brandsQuery.error,
-    categoriesQuery.error,
+    typesQuery.error,
     saveMutation.error,
     deleteMutation.error,
     featuredMutation.error,
@@ -520,8 +541,10 @@ export default function Products() {
   return (
     <>
       <PageHeader
-        title="Produits"
-        description="Gérez les produits et leurs associations au catalogue."
+        title={selectedBrand ? `Produits · ${selectedBrand.name}` : 'Produits'}
+        description={selectedBrand
+          ? `Gérez les produits associés à la marque ${selectedBrand.name}.`
+          : 'Gérez les produits et leurs associations au catalogue.'}
         actions={
           <Button
             icon={<LuPlus aria-hidden="true" />}
@@ -536,17 +559,13 @@ export default function Products() {
       <AdminStats
         label="Statistiques des produits"
         items={[
-          { key: 'total', label: 'Produits enregistrés', value: productsQuery.isPending ? '…' : products.length, icon: <LuPackage aria-hidden="true" />, tone: 'blue' },
-          { key: 'featured', label: 'Mis en avant', value: productsQuery.isPending ? '…' : products.filter((product) => product.featured).length, icon: <LuStar aria-hidden="true" />, tone: 'gold', fill: true },
-          { key: 'photos', label: 'Avec une photo', value: productsQuery.isPending ? '…' : products.filter((product) => product.imageUrl).length, icon: <LuImage aria-hidden="true" />, tone: 'slate' },
+          { key: 'total', label: selectedBrand ? 'Produits de la marque' : 'Produits enregistrés', value: productsQuery.isPending ? '…' : scopedProducts.length, icon: <LuPackage aria-hidden="true" />, tone: 'blue' },
+          { key: 'featured', label: 'Mis en avant', value: productsQuery.isPending ? '…' : scopedProducts.filter((product) => product.featured).length, icon: <LuStar aria-hidden="true" />, tone: 'gold', fill: true },
+          { key: 'photos', label: 'Avec une photo', value: productsQuery.isPending ? '…' : scopedProducts.filter((product) => product.imageUrl).length, icon: <LuImage aria-hidden="true" />, tone: 'slate' },
         ]}
       />
 
-      {feedback && (
-        <p className={`${styles.feedback} ${feedback.type === 'error' ? styles.feedbackError : styles.feedbackSuccess}`} role="status">
-          {feedback.message}
-        </p>
-      )}
+      <AdminToast event={feedback} type={feedback?.type} message={feedback?.message} onDismiss={() => setFeedback(null)} />
       {errorMessage && (
         <div className={styles.errorBanner} role="alert">
           <span>{errorMessage}</span>
@@ -568,11 +587,11 @@ export default function Products() {
           />
         </label>
         <label className={styles.filter}>
-          <span className={styles.srOnly}>Filtrer par catégorie</span>
-          <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
-            <option value="">Toutes les catégories</option>
-            {categories.map((category) => (
-              <option value={category.slug} key={category.id}>{category.name}</option>
+          <span className={styles.srOnly}>Filtrer par type</span>
+          <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
+            <option value="">Tous les types</option>
+            {types.map((item) => (
+              <option value={item.value} key={item.value}>{item.label}</option>
             ))}
           </select>
         </label>
@@ -619,7 +638,7 @@ export default function Products() {
                 key={key}
                 product={product}
                 brandName={brands.find((brand) => brand.slug === product.brand)?.name}
-                categoryName={categories.find((category) => category.slug === product.category)?.name}
+                typeName={types.find((item) => item.value === product.type)?.label}
                 busy={featuredMutation.isPending || deleteMutation.isPending}
                 onEdit={openEditDialog}
                 onDelete={handleDelete}
@@ -634,7 +653,7 @@ export default function Products() {
                 key={product.id}
                 product={product}
                 brandName={brands.find((brand) => brand.slug === product.brand)?.name}
-                categoryName={categories.find((category) => category.slug === product.category)?.name}
+                typeName={types.find((item) => item.value === product.type)?.label}
                 busy={featuredMutation.isPending || deleteMutation.isPending}
                 onEdit={openEditDialog}
                 onDelete={handleDelete}
@@ -646,7 +665,7 @@ export default function Products() {
       ) : (
         <div className={styles.emptyState}>
           <LuPackage aria-hidden="true" />
-          <p>{search || categoryFilter || brandFilter
+          <p>{search || typeFilter || brandFilter
             ? 'Aucun produit ne correspond à ces filtres.'
             : 'Aucun produit enregistré pour le moment.'}</p>
         </div>
@@ -656,7 +675,8 @@ export default function Products() {
         <ProductDialog
           product={dialogProduct}
           brands={brands}
-          categories={categories}
+          types={types}
+          lockedBrand={brandFilter || undefined}
           saving={saveMutation.isPending || isPhotoBusy}
           error={saveMutation.error?.message ?? photoUploadMutation.error?.message ?? photoDeleteMutation.error?.message}
           onClose={() => setDialogOpen(false)}

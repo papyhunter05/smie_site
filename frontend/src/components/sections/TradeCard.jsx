@@ -8,9 +8,9 @@ import siteAssetUrl from '../../utils/siteAssetUrl.js'
 import styles from './TradeCard.module.css'
 
 export default function TradeCard({ trade, delay = 0 ,variant = 'up'}) {
-  const { brands } = useBrands()
-  const bySlug = Object.fromEntries(brands.map((b) => [b.slug, b]))
-  const remaining = trade.brandCount - trade.brands.length
+  const { brands: categoryBrands } = useBrands({ category: trade.id })
+  const displayedBrands = categoryBrands.filter((brand) => brand.featured).slice(0, 5)
+  const remaining = Math.max(0, categoryBrands.length - displayedBrands.length)
   const imageSmall = siteAssetUrl(trade.image.sm)
   const imageLarge = siteAssetUrl(trade.image.lg)
 
@@ -21,17 +21,17 @@ export default function TradeCard({ trade, delay = 0 ,variant = 'up'}) {
           {trade.title} <em>{trade.accent}</em>
         </h3>
         <p className={styles.stat}>
-          {trade.brandCount} marques distribuées
+          {categoryBrands.length} marques distribuées
         </p>
         <p className={styles.desc}>{trade.text}</p>
 
         <ul className={styles.logos}>
-          {trade.brands.map((slug) => {
-            const logo = getBrandLogo(slug)
-            const name = bySlug[slug]?.name ?? slug
+          {displayedBrands.map((brand) => {
+            const logo = getBrandLogo(brand.slug)
+            const name = brand.name
             return (
-              <li key={slug}>
-                <Link to={`/marques/${slug}`} className={styles.logoLink} aria-label={name}>
+              <li key={brand.slug}>
+                <Link to={`/marques/${brand.slug}`} className={styles.logoLink} aria-label={name}>
                   {logo
                     ? <img src={logo} alt="" height="34" loading="lazy" decoding="async" />
                     : <span>{name}</span>}
@@ -41,7 +41,7 @@ export default function TradeCard({ trade, delay = 0 ,variant = 'up'}) {
           })}
           {remaining > 0 && (
             <li>
-              <Link to="/marques" className={styles.more}>
+              <Link to="/produits#brands-title" className={styles.more}>
                 <LuPlus aria-hidden="true" /> {remaining} marques
               </Link>
             </li>

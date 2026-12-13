@@ -30,9 +30,9 @@ export default function Hero({
             <p className={styles.showroom}>
               <LuMapPin aria-hidden="true" />
               <span>
-                <strong>Showroom à Morarano Alarobia :</strong> équipements et produits exposés,{' '}
+                <strong>{company.primaryLocation.name} :</strong> équipements et produits exposés,{' '}
                 {company.hoursShort}.{' '}
-                <a href={company.directionsHref} target="_blank" rel="noopener noreferrer">Itinéraire</a>
+                <a href={company.directionsHref}>Itinéraire</a>
               </span>
             </p>
           )}

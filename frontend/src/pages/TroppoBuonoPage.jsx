@@ -4,7 +4,8 @@ import logo from '../assets/troppo/troppo-buono-logo.webp'
 const brand = {
   slug: 'troppo-buono',
   name: 'Troppo Buono',
-  categories: ['food'],
+  isAlimentaire: true,
+  isEquipement: false,
 }
 
 export default function TroppoBuonoPage() {

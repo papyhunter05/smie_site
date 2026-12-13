@@ -46,9 +46,9 @@ export default function ContactCta() {
             <div className={styles.showroom}>
               <LuMapPin aria-hidden="true" className={styles.pin} />
               <p>
-                <strong>Showroom à Morarano Alarobia :</strong> équipements et produits exposés,{' '}
+                <strong>{company.primaryLocation.name} :</strong> équipements et produits exposés,{' '}
                 {company.hoursShort}.{' '}
-                <a href={company.directionsHref} target="_blank" rel="noopener noreferrer">Itinéraire</a>
+                <a href={company.directionsHref}>Itinéraire</a>
               </p>
             </div>
           </Reveal>

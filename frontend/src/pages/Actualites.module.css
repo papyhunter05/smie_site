@@ -1,0 +1,80 @@
+.page { overflow: hidden; background: var(--color-white); }
+.intro { padding: clamp(2.5rem, 6vw, 5rem) 0 2.5rem; }
+.eyebrow { color: var(--color-red); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+.title { margin: 0.25rem 0 0.6rem; color: var(--color-blue-dark); font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+.title em { color: var(--color-red); font-style: italic; }
+.lead { max-width: 42rem; color: #566779; font-size: 1rem; }
+.newsSection { padding: 0 0 clamp(3rem, 7vw, 6rem); }
+.newsList {
+  display: grid; width: 100%; max-width: var(--content-max); gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin-inline: auto; padding-inline: clamp(1rem, 2.5vw, 2rem); box-sizing: border-box;
+}
+.newsCard {
+  position: relative; min-height: 26rem; max-height: 40rem; aspect-ratio: 2.05;
+  overflow: hidden; border-radius: 8px; background: var(--color-blue-dark);
+}
+.cardInner { position: absolute; z-index: 1; inset: 7% 4.5%; background: var(--color-white); }
+.imageFrame {
+  position: absolute; top: -8.14%; right: -4.9%; bottom: -8.14%; z-index: 1;
+  width: 53%; overflow: hidden; background: #f3f1eb;
+}
+.imageFrame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.imageFallback { display: grid; width: 100%; height: 100%; place-content: center; justify-items: center; gap: 0.65rem; color: var(--color-blue-dark); font-size: 1.25rem; font-weight: 800; }
+.imageFallback svg { width: 2.5rem; height: 2.5rem; color: var(--color-blue-light); }
+.copy {
+  width: 52%; height: 100%; padding: 3% 2.5%; box-sizing: border-box;
+  color: var(--color-blue-dark);
+}
+.alternate .imageFrame { right: auto; left: -4.9%; }
+.alternate .copy { margin-left: auto; }
+.alternate .typeBlock { justify-items: end; text-align: right; }
+.typeBlock { display: grid; justify-items: start; gap: 0.55rem; text-align: left; }
+.type { display: grid; margin: 0; color: var(--color-blue-dark); font-size: clamp(1.3rem, 2.8vw, 2.1rem); font-style: normal; font-weight: 850; line-height: 1.03; text-transform: uppercase; }
+.type > span:only-child { color: var(--color-red); font-style: italic; }
+.type em { color: var(--color-red); font-style: italic; }
+.story { margin-top: clamp(3rem, 7vw, 5.5rem); }
+.story h2 { margin: 0 0 0.6rem; color: var(--color-blue-dark); font-size: clamp(1.15rem, 2.1vw, 1.75rem); font-style: italic; font-weight: 800; line-height: 1.1; text-transform: uppercase; }
+.text { margin: 0; color: #182634; font-size: clamp(0.75rem, 0.78vw, 0.72rem); line-height: 1.32; white-space: pre-line; }
+.decoration {
+  --decoration-size: clamp(7rem, 11vw, 9rem);
+  position: absolute; z-index: 2; bottom: -2rem;
+  left: calc(var(--decoration-size) * -0.08); width: var(--decoration-size); height: auto;
+  transform: rotate(45deg); filter: drop-shadow(0 5px 5px rgb(15 39 67 / 0.25)); pointer-events: none;
+}
+.bottleDecoration {
+  --bottle-height: clamp(7rem, 10vw, 8rem);
+  right: 2.5rem; bottom: -5.5rem; left: auto;
+  width: auto; height: 45%; transform: rotate(45deg); transform-origin: center;
+}
+.state { padding: 3rem 1rem; color: #566779; text-align: center; }
+.emptyState { display: grid; min-height: 15rem; place-content: center; justify-items: center; gap: 0.5rem; padding: 2rem; border: 1px solid #dce5ec; border-radius: 8px; color: var(--color-blue-dark); text-align: center; }
+.emptyState svg { width: 2.5rem; height: 2.5rem; color: var(--color-blue-light); }
+.emptyState h2, .emptyState p { margin: 0; }
+.emptyState p { color: #68788a; }
+
+@media (max-width: 760px) and (min-width: 521px) {
+  .newsCard { height: 24rem; min-height: 0; max-height: none; aspect-ratio: auto; }
+  .copy { width: 55%; padding: 3%; }
+  .imageFrame { right: -4.8%; width: 45%; }
+  .alternate .imageFrame { right: auto; left: -4.8%; }
+  .type { font-size: clamp(1rem, 2.8vw, 1.35rem); }
+  .story { margin-top: 2.5rem; }
+  .story h2 { margin-bottom: 0.4rem; font-size: clamp(0.9rem, 2vw, 1.1rem); }
+  .text { font-size: 0.66rem; line-height: 1.35; }
+  .decoration { --decoration-size: 5.5rem; }
+}
+
+@media (max-width: 520px) {
+  .newsCard { height: auto; min-height: 0; max-height: none; aspect-ratio: auto; padding: 0.75rem 0.75rem 1.5rem; }
+  .cardInner { position: relative; inset: auto; display: flex; flex-direction: column; }
+  .imageFrame { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1.45; }
+  .alternate .imageFrame { right: auto; left: auto; }
+  .copy { width: 100%; height: auto; padding: 1rem; }
+  .alternate .copy { margin-left: 0; }
+  .type { font-size: clamp(1.25rem, 6vw, 1.7rem); }
+  .story { margin-top: 1.5rem; }
+  .story h2 { font-size: 1.2rem; }
+  .text { font-size: 0.82rem; }
+  .decoration { --decoration-size: 5.5rem; }
+  .bottleDecoration { --bottle-height: 6rem; right: 1rem; bottom: 1rem; }
+}

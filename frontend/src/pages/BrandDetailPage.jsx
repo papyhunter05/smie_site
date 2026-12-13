@@ -53,13 +53,13 @@ export default function BrandDetailPage({ brand, logo, isTroppoBuono = false }) 
     [products, brand.slug]
   )
   const families = useMemo(
-    () => [...new Set(brandProducts.map((product) => product.family ?? product.subcategory).filter(Boolean))],
+    () => [...new Set(brandProducts.map((product) => product.family ?? product.subcategory ?? product.typeLabel).filter(Boolean))],
     [brandProducts]
   )
   const visibleProducts = useMemo(() => {
     const normalizedQuery = normalize(query)
     return brandProducts.filter((product) => {
-      const productFamily = product.family ?? product.subcategory ?? ''
+      const productFamily = product.family ?? product.subcategory ?? product.typeLabel ?? ''
       const matchesFamily = !family || productFamily === family
       const matchesQuery = !normalizedQuery || normalize(product.name).includes(normalizedQuery)
       return matchesFamily && matchesQuery
@@ -67,7 +67,8 @@ export default function BrandDetailPage({ brand, logo, isTroppoBuono = false }) 
   }, [brandProducts, family, query])
 
   const title = isTroppoBuono ? 'Troppo Buono' : brand.name
-  const description = `${title}, marque distribuée par SMIE à Madagascar. Découvrez le catalogue et contactez un conseiller.`
+  const description = brand.description?.trim()
+    || `${title}, marque distribuée par SMIE à Madagascar. Découvrez le catalogue et contactez un conseiller.`
 
   return (
     <main className={styles.page}>
@@ -152,6 +153,9 @@ export default function BrandDetailPage({ brand, logo, isTroppoBuono = false }) 
                 return (
                   <Reveal as="li" variant="scale" delay={index % 5} key={product.id ?? product.slug}>
                     <article className={styles.productCard}>
+                      {product.businessLine === 'equipment' && ['chr', 'retail'].includes(product.type) && (
+                        <span className={styles.productTypeBadge}>{product.type === 'chr' ? 'CHR' : 'Retail'}</span>
+                      )}
                       {imageSrc ? <img src={imageSrc} alt={product.name} loading="lazy" /> : <div className={styles.imageFallback} aria-hidden="true">{title}</div>}
                       <div className={styles.productInfo}>
                         <h2>{product.name}</h2>

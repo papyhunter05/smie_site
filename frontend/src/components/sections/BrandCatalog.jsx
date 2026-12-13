@@ -46,7 +46,7 @@ export default function BrandCatalog({ category = 'food' }) {
 
   const index = useMemo(
     () => (products ?? [])
-      .filter((p) => p.category === category)
+      .filter((p) => p.businessLine === category)
       .map((p) => ({ brand: p.brand, text: normalize(p.name) })),
     [products, category]
   )
@@ -104,7 +104,7 @@ export default function BrandCatalog({ category = 'food' }) {
             {visible.map((brand, i) => {
               const logo = getBrandLogo(brand.slug)
               const count = products?.filter((product) =>
-                product.brand === brand.slug && product.category === category,
+                product.brand === brand.slug && product.businessLine === category,
               ).length
               const label = count === undefined ? 'Voir le catalogue' : `${count} produit${count === 1 ? '' : 's'}`
               return (

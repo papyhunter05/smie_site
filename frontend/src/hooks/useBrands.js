@@ -5,7 +5,8 @@ export default function useBrands({ featured = false, category } = {}) {
   return useMemo(() => {
     let list = brands
     if (featured) list = list.filter((b) => b.featured)
-    if (category) list = list.filter((b) => b.categories.includes(category))
+    if (category === 'food') list = list.filter((b) => b.isAlimentaire)
+    if (category === 'equipment') list = list.filter((b) => b.isEquipement)
     return { brands: list, loading: false, error: null }
   }, [featured, category])
 }

@@ -1,9 +1,9 @@
 import * as brands from '../models/brandModel.js'
-import { HttpError } from '../utils/httpError.js'
+import { validateImageUpload } from '../utils/imageUpload.js'
 import { requireObject } from '../utils/validation.js'
 
 export function list(req, res) {
-  res.json({ data: brands.listBrands({ category: req.query.category, featured: req.query.featured === undefined ? undefined : req.query.featured === 'true' }) })
+  res.json({ data: brands.listBrands({ businessLine: req.query.businessLine, featured: req.query.featured === undefined ? undefined : req.query.featured === 'true' }) })
 }
 export function get(req, res) { res.json({ data: brands.getBrand(req.params.id) }) }
 export function create(req, res) { res.status(201).json({ data: brands.createBrand(requireObject(req.body)) }) }
@@ -14,9 +14,7 @@ export function logo(req, res) {
   res.type(image.mimeType).set('Cache-Control', 'public, max-age=86400').send(image.data)
 }
 export function putLogo(req, res) {
-  if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, 'Envoyez un fichier image dans le corps de la requête.')
-  const mime = req.get('content-type')?.split(';')[0]
-  if (!mime?.startsWith('image/')) throw new HttpError(415, 'Le fichier doit être une image.')
+  const mime = validateImageUpload(req)
   brands.setBrandLogo(req.params.id, req.body, mime)
   res.status(200).json({ message: 'Logo enregistré.', url: `/api/marques/${req.params.id}/logo` })
 }

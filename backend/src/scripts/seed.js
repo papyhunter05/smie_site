@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url'
 import { db } from '../config/database.js'
 import { brands } from '../../../frontend/src/data/brands.js'
 import { company } from '../../../frontend/src/data/company.js'
-import { stats } from '../../../frontend/src/data/stats.js'
 import { about } from '../../../frontend/src/data/about.js'
 import { whyUs } from '../../../frontend/src/data/whyUs.js'
 import { howWeWork } from '../../../frontend/src/data/howWeWork.js'
@@ -17,21 +16,12 @@ const putMedia = (key, path, mime) => {
 }
 
 transaction(() => {
-  const insertCategory = db.prepare('INSERT OR IGNORE INTO categories (slug, nom, ordre) VALUES (?, ?, ?)')
-  insertCategory.run('food', 'Alimentaire', 1)
-  insertCategory.run('equipment', 'Équipement', 2)
-
-  const categoryIds = Object.fromEntries(db.prepare('SELECT slug, id_categorie FROM categories').all().map(({ slug, id_categorie }) => [slug, id_categorie]))
-  const insertBrand = db.prepare(`INSERT OR IGNORE INTO marques (slug, nom, type, description, featured, ordre)
-    VALUES (?, ?, ?, ?, ?, ?)`)
-  const insertBrandCategory = db.prepare(`INSERT OR IGNORE INTO marque_categories
-    (id_marque, id_categorie) VALUES (?, ?)`)
+  const insertBrand = db.prepare(`INSERT OR IGNORE INTO marques (slug, nom, is_alimentaire, is_equipement, description, featured, ordre)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`)
   const setLogo = db.prepare('UPDATE marques SET logo = ?, logo_mime = ? WHERE slug = ? AND logo IS NULL')
 
   brands.forEach((brand, index) => {
-    insertBrand.run(brand.slug, brand.name, brand.categories.join(','), null, Number(brand.featured), index)
-    const id = db.prepare('SELECT id_marque FROM marques WHERE slug = ?').get(brand.slug).id_marque
-    for (const category of brand.categories) insertBrandCategory.run(id, categoryIds[category])
+    insertBrand.run(brand.slug, brand.name, Number(brand.isAlimentaire), Number(brand.isEquipement), null, Number(brand.featured), index)
     const logoPath = asset(`brands/${brand.slug}.png`)
     if (existsSync(logoPath)) setLogo.run(readFileSync(logoPath), 'image/png', brand.slug)
   })
@@ -48,7 +38,6 @@ transaction(() => {
   const contents = {
     about,
     company,
-    stats,
     whyUs,
     howWeWork,
     homeHero: {
@@ -68,7 +57,7 @@ transaction(() => {
       },
       equipment: {
         eyebrow: 'Équipement', titleLines: ['Équipement', 'professionnel.'],
-        text: 'Un équipement professionnel doit tourner tous les jours. Vous pouvez voir nos équipements en showroom de Morarano Alarobia avant de choisir. Notre équipe à Madagascar les installe, les met en service et reste votre interlocuteur après la vente : entretien, dépannage et pièces.',
+        text: 'Un équipement professionnel doit tourner tous les jours. Vous pouvez voir nos équipements dans notre showroom avant de choisir. Notre équipe à Madagascar les installe, les met en service et reste votre interlocuteur après la vente : entretien, dépannage et pièces.',
         features: [
           { title: 'Visite technique', text: 'Avant le devis, nous venons faire une visite technique : alimentation électrique (230V monophasé ou 400V triphasé), arrivée d’eau et accès du local. Nous en tenons compte dans le choix du modèle.' },
           { title: 'Installation et mise en service', text: 'Livraison, raccordement, réglages et mise en service, puis formation de votre personnel à l’utilisation des machines.' },
@@ -80,11 +69,11 @@ transaction(() => {
       },
     },
     trades: [
-      { id: 'food', title: 'Produits', accent: 'alimentaires', brandCount: 23, text: 'Formats professionnels, de grandes marques italiennes, en stock.', brands: ['master-martini', 'allegrini', 'martini', 'brodies', 'fiorucci', 'sirman', 'lago', 'olitalia'], image: { sm: '/api/media/trade-food-sm', lg: '/api/media/trade-food-lg', alt: 'Produits alimentaires italiens' }, cta: { label: 'Voir les produits alimentaires', to: '/produits/alimentaire' } },
-      { id: 'equipment', title: 'Équipements', accent: 'professionnels', brandCount: 13, text: 'En stock, installé et suivi par notre équipe à Madagascar.', brands: ['master-martini', 'allegrini', 'martini', 'brodies', 'fiorucci', 'sirman', 'lago', 'olitalia'], image: { sm: '/api/media/trade-equipment-sm', lg: '/api/media/trade-equipment-lg', alt: 'Équipements professionnels italiens' }, cta: { label: 'Voir les équipements professionnels', to: '/produits/equipement' } },
+      { id: 'food', title: 'Produits', accent: 'alimentaires', text: 'Formats professionnels, de grandes marques italiennes, en stock.', image: { sm: '/api/media/trade-food-sm', lg: '/api/media/trade-food-lg', alt: 'Produits alimentaires italiens' }, cta: { label: 'Voir les produits alimentaires', to: '/produits/alimentaire' } },
+      { id: 'equipment', title: 'Équipements', accent: 'professionnels', text: 'En stock, installé et suivi par notre équipe à Madagascar.', image: { sm: '/api/media/trade-equipment-sm', lg: '/api/media/trade-equipment-lg', alt: 'Équipements professionnels italiens' }, cta: { label: 'Voir les équipements professionnels', to: '/produits/equipement' } },
     ],
   }
   for (const [key, value] of Object.entries(contents)) insertContent.run(key, JSON.stringify(value))
 })
 
-console.log(`Initialisation terminée : ${brands.length} marques, 2 catégories et contenus du site. Aucun produit ajouté.`)
+console.log(`Initialisation terminée : ${brands.length} marques et contenus du site. Aucun produit ajouté.`)

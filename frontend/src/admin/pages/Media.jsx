@@ -4,6 +4,7 @@ import { LuImage, LuPlus, LuSearch, LuTrash2, LuUpload, LuX } from 'react-icons/
 import { api, asList } from '../api/client.js'
 import Button from '../../components/ui/Button.jsx'
 import PageHeader from '../components/PageHeader.jsx'
+import AdminToast from '../components/AdminToast.jsx'
 import styles from './Media.module.css'
 
 const MEDIA_KEY = ['/api/media']
@@ -97,7 +98,7 @@ function MediaDialog({ media, initialKey = '', saving, error, onClose, onSave })
               {file && <span className={styles.fileSize}>{formatSize(file.size)}</span>}
             </div>
             <label className={styles.filePicker}>
-              <input type="file" accept="image/*" onChange={selectFile} />
+              <input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={selectFile} />
               <LuUpload aria-hidden="true" />
               <span>{file ? 'Choisir une autre image' : 'Parcourir les fichiers'}</span>
             </label>
@@ -182,11 +183,7 @@ export default function Media() {
         }
       />
 
-      {feedback && (
-        <p className={`${styles.feedback} ${feedback.type === 'error' ? styles.feedbackError : styles.feedbackSuccess}`} role="status">
-          {feedback.message}
-        </p>
-      )}
+      <AdminToast event={feedback} type={feedback?.type} message={feedback?.message} onDismiss={() => setFeedback(null)} />
       {errorMessage && (
         <div className={styles.errorBanner} role="alert">
           <span>{errorMessage}</span>

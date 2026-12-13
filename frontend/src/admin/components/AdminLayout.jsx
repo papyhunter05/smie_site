@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  LuLayoutDashboard, LuTag, LuPackage, LuFolder, LuType, LuImage,
+  LuLayoutDashboard, LuTag, LuPackage, LuType, LuImage, LuNewspaper,
   LuMenu, LuX, LuExternalLink, LuLogOut,
 } from 'react-icons/lu'
 import { useAuth } from '../auth/auth-context.js'
 import logo from '../../assets/logo-smie.svg'
+import plant from '../../assets/plant-2.svg'
 import styles from './AdminLayout.module.css'
 
 const NAV = [
   { to: '/admin', label: 'Tableau de bord', Icon: LuLayoutDashboard, end: true },
   { to: '/admin/marques', label: 'Marques', Icon: LuTag },
   { to: '/admin/produits', label: 'Produits', Icon: LuPackage },
-  { to: '/admin/categories', label: 'Catégories', Icon: LuFolder },
   { to: '/admin/textes', label: 'Textes du site', Icon: LuType },
   { to: '/admin/medias', label: 'Médias', Icon: LuImage },
+  { to: '/admin/actualites', label: 'Actualités', Icon: LuNewspaper },
 ]
 
 export default function AdminLayout() {
@@ -36,6 +37,7 @@ export default function AdminLayout() {
 
   return (
     <div className={styles.shell}>
+      <img className={styles.backgroundPlant} src={plant} alt="" aria-hidden="true" />
       <header className={styles.topbar}>
         <button
           type="button" className={styles.burger}

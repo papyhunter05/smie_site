@@ -8,9 +8,7 @@ export const trades = [
     id: 'food',
     title: 'Produits',
     accent: 'alimentaires',
-    brandCount: 23,
     text: 'Formats professionnels, de grandes marques italiennes, en stock.',
-    brands: ['master-martini', 'allegrini', 'martini', 'brodies', 'fiorucci', 'sirman', 'lago', 'olitalia'],
     image: {
       sm: foodSm, lg: foodLg,
       alt: 'Huile d’olive, café, préparations de pâtisserie et apéritif : produits alimentaires italiens',
@@ -21,9 +19,7 @@ export const trades = [
     id: 'equipment',
     title: 'Équipements',
     accent: 'professionnels',
-    brandCount: 13,
     text: 'En stock, installé et suivi par notre équipe à Madagascar.',
-    brands: ['master-martini', 'allegrini', 'martini', 'brodies', 'fiorucci', 'sirman', 'lago', 'olitalia'],
     image: {
       sm: equipSm, lg: equipLg,
       alt: 'Machine à café, trancheur, four, vitrine réfrigérée et sorbetière : équipement professionnel',

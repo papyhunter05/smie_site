@@ -10,36 +10,30 @@ import Button from '../../components/ui/Button.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import AdminList from '../components/AdminList.jsx'
 import { AdminCard, AdminCardActions, AdminCardGrid } from '../components/AdminCards.jsx'
-import AdminCategoryBackdrop from '../components/AdminCategoryBackdrop.jsx'
 import AdminFeaturedToggle from '../components/AdminFeaturedToggle.jsx'
 import AdminImage from '../components/AdminImage.jsx'
 import AdminStats from '../components/AdminStats.jsx'
+import AdminToast from '../components/AdminToast.jsx'
 import AdminViewToggle from '../components/AdminViewToggle.jsx'
-import foodImage from '../../assets/trades/food-700.webp'
-import equipmentImage from '../../assets/trades/equipment-700.webp'
 import styles from './Brands.module.css'
 
 const BRANDS_KEY = ['/api/marques']
-const CATEGORIES_KEY = ['/api/categories']
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? ''
-const CATEGORY_IMAGES = { food: foodImage, equipment: equipmentImage }
+const businessLines = [
+  { value: 'food', label: 'Alimentaire', flag: 'isAlimentaire' },
+  { value: 'equipment', label: 'Équipement professionnel', flag: 'isEquipement' },
+]
 const BRAND_LIST_COLUMNS = [
   { key: 'brand', label: 'Marque' },
-  { key: 'category', label: 'Catégorie' },
+  { key: 'businessLines', label: 'Secteurs' },
   { key: 'products', label: 'Produits' },
   { key: 'favorite', label: 'Favori' },
   { key: 'actions', label: 'Actions' },
 ]
 
-function BrandRow({ brand, categories, busy, onInfo, onEdit, onDelete, onToggleFavorite }) {
+function BrandRow({ brand, busy, onInfo, onEdit, onDelete, onToggleFavorite }) {
   const logoSrc = brand.logoUrl ? `${API_BASE_URL}${brand.logoUrl}` : ''
-  const brandCategories = (brand.categories ?? []).map((slug) => ({
-    slug,
-    name: categories.find((category) => category.slug === slug)?.name ?? slug,
-    image: CATEGORY_IMAGES[slug],
-  }),
-  )
-  const categoryImages = brandCategories.filter(({ image }) => image)
+  const lines = businessLines.filter(({ flag }) => brand[flag])
   const productCount = Number(brand.productCount ?? 0)
 
   return (
@@ -60,13 +54,13 @@ function BrandRow({ brand, categories, busy, onInfo, onEdit, onDelete, onToggleF
           </div>
         </div>
       </td>
-      <td className={styles.categoryCell} data-label="Catégorie">
+      <td className={styles.categoryCell} data-label="Secteurs">
         <div className={styles.categoryList}>
-          {brandCategories.length > 0
-            ? brandCategories.map(({ slug, name }) => (
-              <span className={styles.categoryLabel} key={slug}>{name}</span>
+          {lines.length > 0
+            ? lines.map(({ value, label }) => (
+              <span className={styles.categoryLabel} key={value}>{label}</span>
             ))
-            : <span className={styles.noCategory}>Sans catégorie</span>}
+            : <span className={styles.noCategory}>Aucun secteur</span>}
         </div>
       </td>
       <td className={styles.productsCell} data-label="Produits">
@@ -85,10 +79,6 @@ function BrandRow({ brand, categories, busy, onInfo, onEdit, onDelete, onToggleF
       </td>
       <td className={styles.actionsCell} data-label="Actions">
         <div className={styles.rowActions}>
-          <AdminCategoryBackdrop
-            images={categoryImages.map(({ image }) => image)}
-            className={styles.brandActionBackdrop}
-          />
           <button
             className={styles.iconButton}
             type="button"
@@ -123,12 +113,9 @@ function BrandRow({ brand, categories, busy, onInfo, onEdit, onDelete, onToggleF
   )
 }
 
-function BrandCard({ brand, categories, busy, onInfo, onEdit, onDelete, onToggleFavorite }) {
+function BrandCard({ brand, busy, onInfo, onEdit, onDelete, onToggleFavorite }) {
   const logoSrc = brand.logoUrl ? `${API_BASE_URL}${brand.logoUrl}` : ''
-  const brandCategories = (brand.categories ?? []).map((slug) => ({
-    slug,
-    name: categories.find((category) => category.slug === slug)?.name ?? slug,
-  }))
+  const lines = businessLines.filter(({ flag }) => brand[flag])
   const productCount = Number(brand.productCount ?? 0)
 
   return (
@@ -160,11 +147,11 @@ function BrandCard({ brand, categories, busy, onInfo, onEdit, onDelete, onToggle
             {productCount} {productCount === 1 ? 'produit' : 'produits'}
           </span>
           <div className={styles.brandCardCategories}>
-            {brandCategories.length > 0
-              ? brandCategories.map(({ slug, name }) => (
-                <span className={styles.brandCategory} key={slug}>{name}</span>
+            {lines.length > 0
+              ? lines.map(({ value, label }) => (
+                <span className={styles.brandCategory} key={value}>{label}</span>
               ))
-              : <span className={styles.noCategory}>Sans catégorie</span>}
+              : <span className={styles.noCategory}>Aucun secteur</span>}
           </div>
         </div>
         {brand.description && (
@@ -207,13 +194,9 @@ function BrandCard({ brand, categories, busy, onInfo, onEdit, onDelete, onToggle
   )
 }
 
-function BrandInfoDialog({ brand, categories, onClose }) {
+function BrandInfoDialog({ brand, onClose }) {
   const logoSrc = brand.logoUrl ? `${API_BASE_URL}${brand.logoUrl}` : ''
-  const brandCategories = (brand.categories ?? []).map((slug) => ({
-    slug,
-    name: categories.find((category) => category.slug === slug)?.name ?? slug,
-  }))
-  const typeLabel = { food: 'Alimentaire', equipment: 'Équipement' }[brand.type] ?? '—'
+  const lines = businessLines.filter(({ flag }) => brand[flag])
   const productCount = Number(brand.productCount ?? 0)
 
   return (
@@ -268,8 +251,8 @@ function BrandInfoDialog({ brand, categories, onClose }) {
               <p className={styles.infoValue}>{brand.slug}</p>
             </div>
             <div className={styles.field}>
-              <span>Type</span>
-              <p className={styles.infoValue}>{typeLabel}</p>
+              <span>Secteurs</span>
+              <p className={styles.infoValue}>{lines.map(({ label }) => label).join(' · ') || 'Aucun secteur'}</p>
             </div>
             <div className={styles.field}>
               <span>Ordre d’affichage</span>
@@ -291,16 +274,6 @@ function BrandInfoDialog({ brand, categories, onClose }) {
             </div>
           </div>
 
-          <fieldset className={styles.categoriesFieldset}>
-            <legend>Catégories</legend>
-            {brandCategories.length > 0
-              ? brandCategories.map(({ slug, name }) => (
-                <div className={styles.infoCategoryRow} key={slug}>
-                  <span>{name}</span>
-                </div>
-              ))
-              : <p className={styles.helpText}>Aucune catégorie associée.</p>}
-          </fieldset>
 
           <footer className={styles.dialogActions}>
             <Button type="button" onClick={onClose}>Fermer</Button>
@@ -311,7 +284,7 @@ function BrandInfoDialog({ brand, categories, onClose }) {
   )
 }
 
-function BrandDialog({ brand, categories, saving, error, onClose, onSave }) {
+function BrandDialog({ brand, saving, error, onClose, onSave }) {
   const [slugEdited, setSlugEdited] = useState(Boolean(brand))
   const [logoFile, setLogoFile] = useState(null)
   const [logoPreview, setLogoPreview] = useState('')
@@ -321,11 +294,11 @@ function BrandDialog({ brand, categories, saving, error, onClose, onSave }) {
   const [form, setForm] = useState(() => ({
     name: brand?.name ?? '',
     slug: brand?.slug ?? '',
-    type: brand?.type ?? 'food',
+    isAlimentaire: brand?.isAlimentaire ?? true,
+    isEquipement: brand?.isEquipement ?? false,
     description: brand?.description ?? '',
     featured: brand?.featured ?? false,
     orderIndex: brand?.orderIndex ?? 0,
-    categories: brand?.categories ?? [],
   }))
   const currentLogoSrc = brand?.logoUrl ? `${API_BASE_URL}${brand.logoUrl}` : ''
   const logoSrc = logoPreview || (!removeLogo ? currentLogoSrc : '')
@@ -356,25 +329,16 @@ function BrandDialog({ brand, categories, saving, error, onClose, onSave }) {
     setRemoveLogo(false)
   }
 
-  function toggleCategory(slug, checked) {
-    setForm((current) => ({
-      ...current,
-      categories: checked
-        ? [...current.categories, slug]
-        : current.categories.filter((category) => category !== slug),
-    }))
-  }
-
   function submit(event) {
     event.preventDefault()
     const payload = {
       name: form.name.trim(),
       slug: form.slug.trim().toLowerCase(),
-      type: form.type,
+      isAlimentaire: form.isAlimentaire,
+      isEquipement: form.isEquipement,
       description: form.description.trim() || null,
       featured: form.featured,
       orderIndex: Number(form.orderIndex),
-      categories: form.categories,
     }
     onSave(brand?.id, payload, { logoFile, removeLogo })
   }
@@ -442,13 +406,6 @@ function BrandDialog({ brand, categories, saving, error, onClose, onSave }) {
               />
             </label>
             <label className={styles.field}>
-              <span>Type</span>
-              <select value={form.type} onChange={(event) => update('type', event.target.value)}>
-                <option value="food">Alimentaire</option>
-                <option value="equipment">Équipement</option>
-              </select>
-            </label>
-            <label className={styles.field}>
               <span>Ordre d’affichage</span>
               <input
                 type="number"
@@ -486,7 +443,7 @@ function BrandDialog({ brand, categories, saving, error, onClose, onSave }) {
                   <span>{logoFile ? 'Changer la sélection' : brand?.logoUrl ? 'Changer la photo' : 'Ajouter une photo'}</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                     aria-label={brand?.logoUrl ? 'Choisir une nouvelle photo de marque' : 'Choisir une photo de marque'}
                     disabled={saving}
                     onChange={handleLogoChange}
@@ -524,24 +481,16 @@ function BrandDialog({ brand, categories, saving, error, onClose, onSave }) {
           </section>
 
           <fieldset className={styles.categoriesFieldset}>
-            <legend>Catégories</legend>
-            {categories.length === 0
-              ? <p className={styles.helpText}>Aucune catégorie disponible.</p>
-              : categories.map((category) => {
-                const checked = form.categories.includes(category.slug)
-                return (
-                  <div className={styles.categoryRow} key={category.id}>
-                    <label className={styles.checkboxField}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(event) => toggleCategory(category.slug, event.target.checked)}
-                      />
-                      <span>{category.name}</span>
-                    </label>
-                  </div>
-                )
-              })}
+            <legend>Secteurs de la marque *</legend>
+            {businessLines.map(({ value, label, flag }) => (
+              <div className={styles.categoryRow} key={value}>
+                <label className={styles.checkboxField}>
+                  <input type="checkbox" checked={form[flag]} onChange={(event) => update(flag, event.target.checked)} />
+                  <span>{label}</span>
+                </label>
+              </div>
+            ))}
+            {!form.isAlimentaire && !form.isEquipement && <p className={styles.helpText}>Sélectionnez au moins un secteur.</p>}
           </fieldset>
 
           <label className={styles.checkboxField}>
@@ -558,7 +507,7 @@ function BrandDialog({ brand, categories, saving, error, onClose, onSave }) {
             <button className={styles.secondaryButton} type="button" disabled={saving} onClick={onClose}>
               Annuler
             </button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving || (!form.isAlimentaire && !form.isEquipement)}>
               {saving ? 'Enregistrement…' : brand ? 'Enregistrer' : 'Créer la marque'}
             </Button>
           </footer>
@@ -571,7 +520,7 @@ function BrandDialog({ brand, categories, saving, error, onClose, onSave }) {
 export default function Brands() {
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState('')
+  const [businessLineFilter, setBusinessLineFilter] = useState('')
   const [favoriteFilter, setFavoriteFilter] = useState('all')
   const [viewMode, setViewMode] = useState('list')
   const [dialogBrand, setDialogBrand] = useState(null)
@@ -584,12 +533,6 @@ export default function Brands() {
     queryFn: ({ signal }) => api('/api/marques', { signal }),
     select: asList,
   })
-  const categoriesQuery = useQuery({
-    queryKey: CATEGORIES_KEY,
-    queryFn: ({ signal }) => api('/api/categories', { signal }),
-    select: asList,
-  })
-  const categories = categoriesQuery.data ?? []
 
   const saveMutation = useMutation({
     mutationFn: ({ id, payload }) => api(id ? `/api/marques/${id}` : '/api/marques', {
@@ -668,16 +611,15 @@ export default function Brands() {
     return brands.filter((brand) => {
       const matchesTerm = !term || [brand.name, brand.slug, brand.description]
         .some((value) => value?.toLocaleLowerCase('fr').includes(term))
-      const matchesCategory = !categoryFilter || brand.categories?.includes(categoryFilter)
+      const matchesLine = !businessLineFilter || Boolean(brand[businessLines.find(({ value }) => value === businessLineFilter)?.flag])
       const matchesFavorite = favoriteFilter === 'all' || brand.featured
-      return matchesTerm && matchesCategory && matchesFavorite
+      return matchesTerm && matchesLine && matchesFavorite
     })
-  }, [brands, categoryFilter, favoriteFilter, search])
+  }, [brands, businessLineFilter, favoriteFilter, search])
 
   const isLogoBusy = logoUploadMutation.isPending || logoDeleteMutation.isPending
   const errorMessage = [
     brandsQuery.error,
-    categoriesQuery.error,
     saveMutation.error,
     deleteMutation.error,
     favoriteMutation.error,
@@ -727,21 +669,13 @@ export default function Brands() {
             className={styles.addButton}
             icon={<LuPlus aria-hidden="true" />}
             onClick={openCreateDialog}
-            disabled={categoriesQuery.isPending || categoriesQuery.isError}
           >
             Ajouter une marque
           </Button>
         }
       />
 
-      {feedback && (
-        <p
-          className={`${styles.feedback} ${feedback.type === 'error' ? styles.feedbackError : styles.feedbackSuccess}`}
-          role={feedback.type === 'error' ? 'alert' : 'status'}
-        >
-          {feedback.message}
-        </p>
-      )}
+      <AdminToast event={feedback} type={feedback?.type} message={feedback?.message} onDismiss={() => setFeedback(null)} />
       {errorMessage && (
         <div className={styles.errorBanner} role="alert">
           <span>{errorMessage}</span>
@@ -772,15 +706,14 @@ export default function Brands() {
           />
         </label>
         <label className={styles.filter}>
-          <span className={styles.srOnly}>Filtrer par catégorie</span>
+          <span className={styles.srOnly}>Filtrer par secteur</span>
           <select
-            value={categoryFilter}
-            onChange={(event) => setCategoryFilter(event.target.value)}
-            disabled={categories.length === 0}
+            value={businessLineFilter}
+            onChange={(event) => setBusinessLineFilter(event.target.value)}
           >
-            <option value="">Toutes les catégories</option>
-            {categories.map((category) => (
-              <option value={category.slug} key={category.id}>{category.name}</option>
+            <option value="">Tous les secteurs</option>
+            {businessLines.map(({ value, label }) => (
+              <option value={value} key={value}>{label}</option>
             ))}
           </select>
         </label>
@@ -818,7 +751,6 @@ export default function Brands() {
             <BrandCard
               key={brand.id}
               brand={brand}
-              categories={categories}
               busy={deleteMutation.isPending || favoriteMutation.isPending}
               onInfo={openInfoDialog}
               onEdit={openEditDialog}
@@ -838,7 +770,6 @@ export default function Brands() {
             <BrandRow
               key={key}
               brand={brand}
-              categories={categories}
               busy={deleteMutation.isPending || favoriteMutation.isPending}
               onInfo={openInfoDialog}
               onEdit={openEditDialog}
@@ -850,7 +781,7 @@ export default function Brands() {
       ) : (
         <div className={styles.emptyState}>
           <LuTag aria-hidden="true" />
-          <p>{search || categoryFilter || favoriteFilter === 'featured'
+          <p>{search || businessLineFilter || favoriteFilter === 'featured'
             ? 'Aucune marque ne correspond à ces filtres.'
             : 'Aucune marque enregistrée.'}</p>
         </div>
@@ -860,7 +791,6 @@ export default function Brands() {
         <BrandDialog
           key={dialogBrand?.id ?? 'new'}
           brand={dialogBrand}
-          categories={categories}
           saving={saveMutation.isPending || isLogoBusy}
           error={saveMutation.error?.message ?? logoUploadMutation.error?.message ?? logoDeleteMutation.error?.message}
           onClose={() => setDialogOpen(false)}
@@ -875,7 +805,6 @@ export default function Brands() {
       {infoBrand && (
         <BrandInfoDialog
           brand={infoBrand}
-          categories={categories}
           onClose={() => setInfoBrand(null)}
         />
       )}

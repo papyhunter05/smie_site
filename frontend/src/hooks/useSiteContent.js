@@ -1,4 +1,5 @@
 import { createContext, createElement, useContext, useEffect, useState } from 'react'
+import { getCompanyView } from '../data/company.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? ''
 const SiteContentContext = createContext({})
@@ -28,5 +29,6 @@ export function SiteContentProvider({ children }) {
 
 export function useSiteContent(key, fallback) {
   const contents = useContext(SiteContentContext)
-  return contents[key] ?? fallback
+  const value = contents[key] ?? fallback
+  return key === 'company' ? getCompanyView(value) : value
 }
