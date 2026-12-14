@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import * as users from '../models/userModel.js'
 import { HttpError } from '../utils/httpError.js'
 
 function secret() {
@@ -17,22 +18,13 @@ function sign(payload) {
 export function login(req, res, next) {
   try {
     const { username, password } = req.body || {}
-    const expectedUser = process.env.ADMIN_USERNAME
-    const expectedPassword = process.env.ADMIN_PASSWORD
-    if (!expectedUser || !expectedPassword || !process.env.AUTH_SECRET) {
-      throw new HttpError(503, 'Authentification non configurée côté serveur.')
-    }
-    const userBuffer = Buffer.from(String(username ?? ''))
-    const passwordBuffer = Buffer.from(String(password ?? ''))
-    const expectedUserBuffer = Buffer.from(expectedUser)
-    const expectedPasswordBuffer = Buffer.from(expectedPassword)
-    const userValid = userBuffer.length === expectedUserBuffer.length && timingSafeEqual(userBuffer, expectedUserBuffer)
-    const passwordValid = passwordBuffer.length === expectedPasswordBuffer.length && timingSafeEqual(passwordBuffer, expectedPasswordBuffer)
-    if (!userValid || !passwordValid) throw new HttpError(401, 'Identifiants invalides.')
+    const user = users.findByUsername(username)
+    if (!user || !users.verifyPassword(password, user.password_hash)) throw new HttpError(401, 'Identifiants invalides.')
 
+    const now = Math.floor(Date.now() / 1000)
     const expiresIn = 8 * 60 * 60
-    const token = sign({ sub: expectedUser, role: 'admin', iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + expiresIn })
-    res.json({ token, tokenType: 'Bearer', expiresIn })
+    const token = sign({ sub: user.id_user, role: user.role, iat: now, exp: now + expiresIn })
+    res.json({ token, tokenType: 'Bearer', expiresIn, user: { id: user.id_user, username: user.username, role: user.role } })
   } catch (error) { next(error) }
 }
 
@@ -48,10 +40,12 @@ export function requireAuth(req, res, next) {
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) throw new HttpError(401, 'Jeton invalide ou expiré.')
     const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString())
     const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString())
-    if (header.alg !== 'HS256' || payload.role !== 'admin' || !payload.sub || !Number.isFinite(payload.exp) || payload.exp <= Date.now() / 1000) {
+    if (header.alg !== 'HS256' || payload.role !== 'admin' || !Number.isInteger(payload.sub) || !Number.isFinite(payload.exp) || payload.exp <= Date.now() / 1000) {
       throw new HttpError(401, 'Jeton invalide ou expiré.')
     }
-    req.user = { username: payload.sub, role: payload.role }
+    const user = users.findById(payload.sub)
+    if (!user || user.role !== payload.role) throw new HttpError(401, 'Ce compte administrateur n’est plus disponible.')
+    req.user = { id: user.id_user, username: user.username, role: user.role }
     next()
   } catch (error) {
     if (error instanceof HttpError) return next(error)

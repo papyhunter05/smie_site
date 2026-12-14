@@ -10,6 +10,7 @@ import Brands from './pages/Brands.jsx'
 import Products from './pages/Products.jsx'
 import SiteContent from './pages/SiteContent.jsx'
 import News from './pages/News.jsx'
+import AdminAccounts from './pages/AdminAccounts.jsx'
 import styles from './AdminApp.module.css'
 
 const queryClient = new QueryClient({
@@ -33,6 +34,7 @@ export default function AdminApp() {
               <Route path="produits" element={<Products />} />
               <Route path="textes/*" element={<SiteContent />} />
               <Route path="actualites" element={<News />} />
+              <Route path="comptes" element={<AdminAccounts />} />
               <Route path="*" element={<ComingSoon title="Page introuvable" />} />
             </Route>
           </Routes>

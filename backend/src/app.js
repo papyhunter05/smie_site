@@ -6,6 +6,9 @@ import mediaRoutes from './routes/mediaRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 import newsRoutes from './routes/newsRoutes.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
+import { initializeDefaultAdmin } from './models/userModel.js'
+
+initializeDefaultAdmin()
 
 const app = express()
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || 'http://localhost:5173,http://localhost:4173').split(',').map((origin) => origin.trim())

@@ -77,6 +77,15 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
   CREATE INDEX IF NOT EXISTS idx_actualite_images_news ON actualite_images(id_actualite, ordre, id_image);
+
+  CREATE TABLE IF NOT EXISTS users (
+    id_user INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'admin' CHECK (role = 'admin'),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
 `)
 
 db.exec(`INSERT INTO actualite_images (id_actualite, image, image_mime, ordre)
@@ -93,6 +102,8 @@ function addColumn(table, name, definition) {
   if (!columnsOf(table).includes(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`)
 }
 
+addColumn('users', 'updated_at', 'TEXT')
+db.exec('UPDATE users SET updated_at = CURRENT_TIMESTAMP WHERE updated_at IS NULL')
 addColumn('marques', 'is_alimentaire', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_alimentaire IN (0, 1))')
 addColumn('actualites', 'published_at', 'TEXT')
 db.exec(`UPDATE actualites
