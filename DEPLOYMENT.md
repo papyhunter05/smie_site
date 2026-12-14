@@ -1,6 +1,6 @@
 # Démo Vercel + Render
 
-Cette configuration déploie le frontend Vite sur Vercel et l’API Node.js sur Render Free. L’API conserve SQLite en fichier local ; Render peut le réinitialiser lors d’une veille, d’un redémarrage ou d’un redéploiement. Le backend relance le seed au démarrage afin de restaurer les marques, les médias et les textes par défaut. Les produits et actualités ajoutés pour la démo seront à recréer après une réinitialisation.
+Cette configuration déploie le frontend Vite sur Vercel et l’API Node.js sur Render Free. L’API conserve SQLite en fichier local ; Render peut le réinitialiser lors d’une veille, d’un redémarrage ou d’un redéploiement. Le seed restaure l’instantané actuel du site : 30 marques, 7 produits, 3 actualités avec leurs photos, ainsi que les textes, logos et médias. Les changements faits pendant la démo seront à recréer après une réinitialisation.
 
 ## Render
 
@@ -8,7 +8,7 @@ Cette configuration déploie le frontend Vite sur Vercel et l’API Node.js sur 
 2. Renseigner `FRONTEND_ORIGINS` avec l’origine Vercel, par exemple `https://nom-du-projet.vercel.app` (sans slash final). Ajouter les autres domaines frontend séparés par des virgules si nécessaire.
 3. Après le premier déploiement, vérifier `https://<service>.onrender.com/api/health`.
 
-Le Blueprint utilise le dépôt entier comme racine afin que `npm run seed` puisse lire les images du dossier `frontend`. Il lance le seed à chaque démarrage ; les insertions sont idempotentes.
+Le Blueprint utilise le dépôt entier comme racine afin que `npm run seed` puisse lire l’instantané du dossier `backend/src/data`. Il lance le seed à chaque démarrage ; les insertions sont idempotentes et ne remplacent pas les données déjà présentes. Pour actualiser l’instantané à partir de la base locale, lancer `cd backend && npm run seed:export`, puis pousser le nouveau fichier `backend/src/data/current-site-seed.json.gz`.
 
 ## Vercel
 

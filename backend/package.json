@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
     "start": "node --env-file-if-exists=.env src/server.js",
-    "seed": "node --env-file-if-exists=.env src/scripts/seed.js"
+    "seed": "node --env-file-if-exists=.env src/scripts/seed.js",
+    "seed:export": "node --env-file-if-exists=.env src/scripts/exportSeedSnapshot.js"
   },
   "dependencies": {
     "express": "^5.1.0"

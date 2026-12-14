@@ -1,79 +1,47 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { gunzipSync } from 'node:zlib'
 import { db } from '../config/database.js'
-import { brands } from '../../../frontend/src/data/brands.js'
-import { company } from '../../../frontend/src/data/company.js'
-import { about } from '../../../frontend/src/data/about.js'
-import { whyUs } from '../../../frontend/src/data/whyUs.js'
-import { howWeWork } from '../../../frontend/src/data/howWeWork.js'
 import { transaction } from '../utils/transaction.js'
 
-const asset = (path) => fileURLToPath(new URL(`../../../frontend/src/assets/${path}`, import.meta.url))
-const media = db.prepare(`INSERT OR IGNORE INTO medias (cle, fichier, mime_type) VALUES (?, ?, ?)`)
-const putMedia = (key, path, mime) => {
-  const absolutePath = asset(path)
-  if (existsSync(absolutePath)) media.run(key, readFileSync(absolutePath), mime)
-}
+const snapshotPath = fileURLToPath(new URL('../data/current-site-seed.json.gz', import.meta.url))
+const snapshot = JSON.parse(gunzipSync(readFileSync(snapshotPath)).toString('utf8'))
+const blob = (value) => value == null ? null : Buffer.from(value, 'base64')
 
 transaction(() => {
-  const insertBrand = db.prepare(`INSERT OR IGNORE INTO marques (slug, nom, is_alimentaire, is_equipement, description, featured, ordre)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`)
-  const setLogo = db.prepare('UPDATE marques SET logo = ?, logo_mime = ? WHERE slug = ? AND logo IS NULL')
+  const insertBrand = db.prepare(`INSERT OR IGNORE INTO marques
+    (id_marque, slug, nom, is_alimentaire, is_equipement, logo, logo_mime, description, featured, ordre)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  for (const row of snapshot.brands) insertBrand.run(
+    row.id_marque, row.slug, row.nom, row.is_alimentaire, row.is_equipement,
+    blob(row.logo), row.logo_mime, row.description, row.featured, row.ordre,
+  )
 
-  brands.forEach((brand, index) => {
-    insertBrand.run(brand.slug, brand.name, Number(brand.isAlimentaire), Number(brand.isEquipement), null, Number(brand.featured), index)
-    const logoPath = asset(`brands/${brand.slug}.png`)
-    if (existsSync(logoPath)) setLogo.run(readFileSync(logoPath), 'image/png', brand.slug)
-  })
+  const insertProduct = db.prepare(`INSERT OR IGNORE INTO produits
+    (id_produit, slug, nom, description, photo, photo_mime, type, id_marque, featured, ordre, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  for (const row of snapshot.products) insertProduct.run(
+    row.id_produit, row.slug, row.nom, row.description, blob(row.photo), row.photo_mime,
+    row.type, row.id_marque, row.featured, row.ordre, row.created_at, row.updated_at,
+  )
 
-  for (const [key, path] of [
-    ['about-main', 'about/about-photo.webp'],
-    ['hero-home-sm', 'hero/hero-800.webp'], ['hero-home-lg', 'hero/hero-1600.webp'],
-    ['hero-equipment-sm', 'hero/equipment-800.webp'], ['hero-equipment-lg', 'hero/equipment-1600.webp'],
-    ['trade-food-sm', 'trades/food-700.webp'], ['trade-food-lg', 'trades/food-1400.webp'],
-    ['trade-equipment-sm', 'trades/equipment-700.webp'], ['trade-equipment-lg', 'trades/equipment-1400.webp'],
-  ]) putMedia(key, path, 'image/webp')
+  const insertContent = db.prepare('INSERT OR IGNORE INTO contenus (cle, valeur, updated_at) VALUES (?, ?, ?)')
+  for (const row of snapshot.content) insertContent.run(row.cle, row.valeur, row.updated_at)
 
-  const insertContent = db.prepare('INSERT OR IGNORE INTO contenus (cle, valeur) VALUES (?, ?)')
-  const contents = {
-    about,
-    company,
-    whyUs,
-    howWeWork,
-    homeHero: {
-      showroom: true,
-      eyebrow: 'Produits italiens sélectionnés',
-      titleLines: ['Le goût juste.', 'Le geste sûr.'],
-      text: 'Produits alimentaires italiens, équipement professionnel de grandes marques italiennes : en stock à Madagascar, prêts à livrer à la grande distribution, aux hôtels, restaurants, bars, boulangeries, pâtisseries et glaciers.',
-      image: { sm: '/api/media/hero-home-sm', lg: '/api/media/hero-home-lg', alt: 'Produits italiens distribués par SMIE' },
-      tags: ['Italie', 'Madagascar'], showStamp: true,
-    },
-    categoryHeroes: {
-      food: {
-        eyebrow: 'Alimentaire', titleLines: ['Produits', 'alimentaires.'],
-        subtitle: 'Pour l’hôtellerie, la restauration et la grande distribution',
-        text: 'SMIE importe des produits alimentaires italiens de grandes marques : pâtes, huile d’olive, tomates et sauces, conserves, café et thé, vins, boissons, charcuterie et fromages, et tout ce qu’il faut pour la pâtisserie, la boulangerie et la glace. Formats professionnels en stock à Madagascar, avec un seul interlocuteur.',
-        image: { sm: '/api/media/hero-home-sm', lg: '/api/media/hero-home-lg', alt: 'Produits alimentaires italiens' },
-      },
-      equipment: {
-        eyebrow: 'Équipement', titleLines: ['Équipement', 'professionnel.'],
-        text: 'Un équipement professionnel doit tourner tous les jours. Vous pouvez voir nos équipements dans notre showroom avant de choisir. Notre équipe à Madagascar les installe, les met en service et reste votre interlocuteur après la vente : entretien, dépannage et pièces.',
-        features: [
-          { title: 'Visite technique', text: 'Avant le devis, nous venons faire une visite technique : alimentation électrique (230V monophasé ou 400V triphasé), arrivée d’eau et accès du local. Nous en tenons compte dans le choix du modèle.' },
-          { title: 'Installation et mise en service', text: 'Livraison, raccordement, réglages et mise en service, puis formation de votre personnel à l’utilisation des machines.' },
-          { title: 'Assistance technique', text: 'Pendant la garantie, entretien et dépannage par nos techniciens. Ensuite, l’assistance continue : à distance par visioconférence, ou réparation par notre équipe.' },
-          { title: 'Pièces détachées', text: 'Pièces d’origine des fabricants que nous distribuons, en stock à Antananarivo.' },
-          { title: 'Garantie', text: 'Garantie d’un an sur les machines.' },
-        ],
-        image: { sm: '/api/media/hero-equipment-sm', lg: '/api/media/hero-equipment-lg', alt: 'Équipement professionnel italien' },
-      },
-    },
-    trades: [
-      { id: 'food', title: 'Produits', accent: 'alimentaires', text: 'Formats professionnels, de grandes marques italiennes, en stock.', image: { sm: '/api/media/trade-food-sm', lg: '/api/media/trade-food-lg', alt: 'Produits alimentaires italiens' }, cta: { label: 'Voir les produits alimentaires', to: '/produits/alimentaire' } },
-      { id: 'equipment', title: 'Équipements', accent: 'professionnels', text: 'En stock, installé et suivi par notre équipe à Madagascar.', image: { sm: '/api/media/trade-equipment-sm', lg: '/api/media/trade-equipment-lg', alt: 'Équipements professionnels italiens' }, cta: { label: 'Voir les équipements professionnels', to: '/produits/equipement' } },
-    ],
-  }
-  for (const [key, value] of Object.entries(contents)) insertContent.run(key, JSON.stringify(value))
+  const insertMedia = db.prepare('INSERT OR IGNORE INTO medias (cle, fichier, mime_type, updated_at) VALUES (?, ?, ?, ?)')
+  for (const row of snapshot.media) insertMedia.run(row.cle, blob(row.fichier), row.mime_type, row.updated_at)
+
+  const insertNews = db.prepare(`INSERT OR IGNORE INTO actualites
+    (id_actualite, type, titre, texte, created_at, published_at) VALUES (?, ?, ?, ?, ?, ?)`)
+  for (const row of snapshot.news) insertNews.run(
+    row.id_actualite, row.type, row.titre, row.texte, row.created_at, row.published_at,
+  )
+
+  const insertNewsImage = db.prepare(`INSERT OR IGNORE INTO actualite_images
+    (id_image, id_actualite, image, image_mime, ordre, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
+  for (const row of snapshot.newsImages) insertNewsImage.run(
+    row.id_image, row.id_actualite, blob(row.image), row.image_mime, row.ordre, row.created_at,
+  )
 })
 
-console.log(`Initialisation terminée : ${brands.length} marques et contenus du site. Aucun produit ajouté.`)
+console.log(`Seed terminé : ${snapshot.brands.length} marques, ${snapshot.products.length} produits, ${snapshot.news.length} actualités et leurs médias.`)
