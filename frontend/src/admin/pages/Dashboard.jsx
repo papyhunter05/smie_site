@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { LuTag, LuPackage, LuType, LuImage, LuNewspaper } from 'react-icons/lu'
+import { LuTag, LuPackage, LuType, LuNewspaper } from 'react-icons/lu'
 import { api, asList } from '../api/client.js'
 import PageHeader from '../components/PageHeader.jsx'
 import styles from './Dashboard.module.css'
@@ -9,7 +9,6 @@ const SECTIONS = [
   { label: 'Marques', path: '/api/marques', to: '/admin/marques', Icon: LuTag },
   { label: 'Produits', path: '/api/produits', to: '/admin/produits', Icon: LuPackage },
   { label: 'Textes du site', path: '/api/contenus', to: '/admin/textes', Icon: LuType },
-  { label: 'Médias', path: '/api/media', to: '/admin/medias', Icon: LuImage },
   { label: 'Actualités', path: '/api/actualites', to: '/admin/actualites', Icon: LuNewspaper },
 ]
 

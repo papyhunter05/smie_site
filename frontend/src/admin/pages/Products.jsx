@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import {
-  LuImage, LuPackage, LuPencil, LuPlus, LuSearch, LuStar, LuTrash2, LuUpload, LuX,
+  LuImage, LuInfo, LuPackage, LuPencil, LuPlus, LuSearch, LuStar, LuTrash2, LuUpload, LuX,
 } from 'react-icons/lu'
 import { api, asList } from '../api/client.js'
 import slugify from '../utils/slugify.js'
@@ -39,7 +39,7 @@ function replaceProductInCache(current, updatedProduct) {
   return current
 }
 
-function ProductActions({ product, busy, onEdit, onDelete }) {
+function ProductActions({ product, busy, onEdit, onDelete, labeled = false }) {
   return (
     <>
       <button
@@ -50,6 +50,7 @@ function ProductActions({ product, busy, onEdit, onDelete }) {
         onClick={() => onEdit(product)}
       >
         <LuPencil aria-hidden="true" />
+        {labeled && <span>Modifier</span>}
       </button>
       <button
         className={`${styles.iconButton} ${styles.dangerButton}`}
@@ -60,12 +61,13 @@ function ProductActions({ product, busy, onEdit, onDelete }) {
         onClick={() => onDelete(product)}
       >
         <LuTrash2 aria-hidden="true" />
+        {labeled && <span>Supprimer</span>}
       </button>
     </>
   )
 }
 
-function ProductCard({ product, brandName, typeName, busy, onEdit, onDelete, onToggleFeatured }) {
+function ProductCard({ product, brandName, typeName, busy, onInfo, onEdit, onDelete, onToggleFeatured }) {
   const photoSrc = product.imageUrl ? `${API_BASE_URL}${product.imageUrl}` : ''
 
   return (
@@ -81,6 +83,15 @@ function ProductCard({ product, brandName, typeName, busy, onEdit, onDelete, onT
           disabled={busy}
           onClick={() => onToggleFeatured(product)}
         />
+        <button
+          className={`${styles.iconButton} ${styles.productCardInfoButton}`}
+          type="button"
+          aria-label={`Informations sur ${product.name}`}
+          title="Informations"
+          onClick={() => onInfo(product)}
+        >
+          <LuInfo aria-hidden="true" />
+        </button>
       </div>
       <div className={styles.cardHeader}>
         <div className={styles.productHeading}>
@@ -95,15 +106,58 @@ function ProductCard({ product, brandName, typeName, busy, onEdit, onDelete, onT
       </div>
       {product.description && <p className={styles.description}>{product.description}</p>}
 
-      <AdminCardActions>
+      <AdminCardActions className={styles.productCardActions}>
         <ProductActions
           product={product}
           busy={busy}
           onEdit={onEdit}
           onDelete={onDelete}
+          labeled
         />
       </AdminCardActions>
     </AdminCard>
+  )
+}
+
+function ProductInfoDialog({ product, brandName, typeName, onClose }) {
+  const photoSrc = product.imageUrl ? `${API_BASE_URL}${product.imageUrl}` : ''
+  return (
+    <div className={styles.dialogBackdrop} onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose()
+    }}>
+      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="product-info-title">
+        <header className={styles.dialogHeader}>
+          <div>
+            <h2 id="product-info-title">Informations du produit</h2>
+            <p>{product.name}</p>
+          </div>
+          <button className={styles.iconButton} type="button" aria-label="Fermer" onClick={onClose}>
+            <LuX aria-hidden="true" />
+          </button>
+        </header>
+        <div className={styles.form}>
+          <div className={styles.productInfoPhoto}>
+            {photoSrc ? <img src={photoSrc} alt={`Photo de ${product.name}`} /> : <LuImage aria-hidden="true" />}
+          </div>
+          <div className={styles.formGrid}>
+            {[
+              ['Nom', product.name], ['Identifiant URL', product.slug],
+              ['Marque', brandName ?? 'Sans marque'], ['Type', typeName ?? 'À classer'],
+              ['Ordre d’affichage', product.orderIndex ?? '—'], ['Mise en avant', product.featured ? 'Oui' : 'Non'],
+              ['Description', product.description || 'Aucune description renseignée.'],
+            ].map(([label, value]) => (
+              <div className={styles.field} key={label}>
+                <span>{label}</span>
+                <p className={styles.infoValue}>{value}</p>
+              </div>
+            ))}
+          </div>
+          <footer className={styles.dialogActions}>
+            <Button type="button" onClick={onClose}>Fermer</Button>
+          </footer>
+        </div>
+      </section>
+    </div>
   )
 }
 
@@ -396,6 +450,7 @@ export default function Products() {
   const brandFilter = searchParams.get('brand') ?? ''
   const [dialogProduct, setDialogProduct] = useState(null)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [infoProduct, setInfoProduct] = useState(null)
   const [feedback, setFeedback] = useState(null)
 
   const productsQuery = useQuery({
@@ -655,6 +710,7 @@ export default function Products() {
                 brandName={brands.find((brand) => brand.slug === product.brand)?.name}
                 typeName={types.find((item) => item.value === product.type)?.label}
                 busy={featuredMutation.isPending || deleteMutation.isPending}
+                onInfo={setInfoProduct}
                 onEdit={openEditDialog}
                 onDelete={handleDelete}
                 onToggleFeatured={handleToggleFeatured}
@@ -686,6 +742,14 @@ export default function Products() {
             photoDeleteMutation.reset()
             saveMutation.mutate({ id, payload, ...photoOptions })
           }}
+        />
+      )}
+      {infoProduct && (
+        <ProductInfoDialog
+          product={infoProduct}
+          brandName={brands.find((brand) => brand.slug === infoProduct.brand)?.name}
+          typeName={types.find((item) => item.value === infoProduct.type)?.label}
+          onClose={() => setInfoProduct(null)}
         />
       )}
     </>

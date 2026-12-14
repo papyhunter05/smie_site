@@ -9,6 +9,9 @@ import { getCompanyView } from '../../data/company.js'
 import styles from './SiteContent.module.css'
 
 const CONTENT_KEY = ['/api/contenus']
+const DEFAULT_CONTENT_KEYS = new Set(['about', 'company', 'whyUs', 'howWeWork', 'homeHero', 'categoryHeroes', 'trades'])
+const DEFAULT_CATEGORY_KEYS = new Set(['food', 'equipment'])
+let nextEditorItemId = 0
 const CONTENT_LABELS = {
   about: 'À propos de SMIE', company: 'Coordonnées et horaires',
   whyUs: 'Pourquoi choisir SMIE', howWeWork: 'Comment nous accompagnons nos clients',
@@ -21,7 +24,6 @@ const CONTENT_GROUPS = [
 ]
 const FIELD_LABELS = {
   title: 'Titre', titleHighlight: 'Fin du titre', subtitle: 'Sous-titre', paragraphs: 'Paragraphes',
-  image: 'Image', sm: 'Image pour téléphone', lg: 'Image pour grand écran', src: 'Adresse de l’image', alt: 'Description de l’image',
   cta: 'Bouton', href: 'Lien du bouton', to: 'Destination du bouton', label: 'Texte affiché', value: 'Valeur', pad: 'Nombre de chiffres',
   text: 'Texte', eyebrow: 'Petit titre', titleLines: 'Lignes du titre', tags: 'Mots-clés', showroom: 'Afficher le showroom',
   showStamp: 'Afficher le macaron', features: 'Services proposés', socials: 'Réseaux sociaux', address: 'Adresse',
@@ -33,8 +35,6 @@ const FIELD_LABELS = {
 }
 const FIELD_HINTS = {
   paragraphs: 'Chaque paragraphe est affiché séparément sur le site.',
-  sm: 'Adresse du média affiché sur les petits écrans.', lg: 'Adresse du média affiché sur les grands écrans.',
-  src: 'Adresse du média utilisé sur le site.',
   phone: 'Les liens d’appel et WhatsApp sont générés automatiquement à partir de ce numéro.',
   mapEmbedSrc: 'Lien d’intégration fourni par Google Maps. Laissez vide pour ne pas afficher la carte.',
   latitude: 'Coordonnée nord-sud en degrés décimaux, par exemple -18.87476.',
@@ -122,15 +122,16 @@ function previewLines(value, path = []) {
   return []
 }
 function ContentValueEditor({ label, value, onChange, depth = 0 }) {
+  const [items, setItems] = useState(() => Array.isArray(value) ? value.map(() => ({ id: ++nextEditorItemId, added: false })) : [])
   if (Array.isArray(value)) {
     return <section className={`${styles.editorGroup} ${depth === 0 ? styles.editorTopGroup : ''}`}>
       <div className={styles.groupHeading}><div><h3>{fieldLabel(label)}</h3><p>{FIELD_HINTS[label] || 'Ajoutez, modifiez ou retirez les éléments de cette liste.'}</p></div><span className={styles.itemCount}>{value.length}</span></div>
       <div className={styles.editorChildren}>
-        {value.map((item, index) => <div className={styles.arrayItem} key={`${label}-${index}`}>
+        {value.map((item, index) => <div className={styles.arrayItem} key={items[index]?.id}>
           <div className={styles.arrayItemContent}><div className={styles.itemNumber}>{fieldLabel(label)} {index + 1}</div><ContentValueEditor label={`Élément ${index + 1}`} value={item} depth={depth + 1} onChange={(next) => onChange(value.map((current, currentIndex) => currentIndex === index ? next : current))} /></div>
-          <button className={styles.removeItem} type="button" aria-label={`Supprimer l’élément ${index + 1}`} title="Supprimer cet élément" onClick={() => onChange(value.filter((_, currentIndex) => currentIndex !== index))}><LuTrash2 aria-hidden="true" /></button>
+          {items[index]?.added && <button className={styles.removeItem} type="button" aria-label={`Supprimer l’élément ajouté ${index + 1}`} title="Supprimer cet élément ajouté" onClick={() => { setItems((current) => current.filter((_, currentIndex) => currentIndex !== index)); onChange(value.filter((_, currentIndex) => currentIndex !== index)) }}><LuTrash2 aria-hidden="true" /></button>}
         </div>)}
-        <button className={styles.addItem} type="button" onClick={() => onChange([...value, emptyLike(value[0] ?? '')])}><LuPlus aria-hidden="true" /> Ajouter {label === 'paragraphs' ? 'un paragraphe' : 'un élément'}</button>
+        <button className={styles.addItem} type="button" onClick={() => { setItems((current) => [...current, { id: ++nextEditorItemId, added: true }]); onChange([...value, emptyLike(value[0] ?? '')]) }}><LuPlus aria-hidden="true" /> Ajouter {label === 'paragraphs' ? 'un paragraphe' : 'un élément'}</button>
       </div>
     </section>
   }
@@ -201,10 +202,13 @@ export default function SiteContent() {
     const contentValue = content.categoryKey ? content.value[content.categoryKey] : content.value
     const fieldCount = countTextValues(contentValue)
     const title = content.cardTitle ?? labelFor(content.key)
+    const canDelete = content.categoryKey
+      ? !DEFAULT_CATEGORY_KEYS.has(content.categoryKey)
+      : !DEFAULT_CONTENT_KEYS.has(content.key)
     return <article className={styles.card} key={`${content.key}-${content.categoryKey ?? 'section'}`}>
       <header className={styles.cardHeader}>
         <div className={styles.cardSection}><span className={styles.cardIcon}><LuFileText aria-hidden="true" /></span><h3>Section : {title}</h3></div>
-        <div className={styles.cardActions}><button className={styles.iconButton} type="button" aria-label={`Modifier ${title}`} title="Modifier" onClick={() => { setFeedback(null); saveMutation.reset(); setEditingContent(content) }}><LuPencil aria-hidden="true" /></button><button className={`${styles.iconButton} ${styles.dangerButton}`} type="button" aria-label={`Supprimer ${title}`} title="Supprimer" disabled={deleteMutation.isPending || saveMutation.isPending} onClick={() => removeContent(content)}><LuTrash2 aria-hidden="true" /></button></div>
+        <div className={styles.cardActions}><button className={styles.iconButton} type="button" aria-label={`Modifier ${title}`} title="Modifier" onClick={() => { setFeedback(null); saveMutation.reset(); setEditingContent(content) }}><LuPencil aria-hidden="true" /></button>{canDelete && <button className={`${styles.iconButton} ${styles.dangerButton}`} type="button" aria-label={`Supprimer ${title}`} title="Supprimer" disabled={deleteMutation.isPending || saveMutation.isPending} onClick={() => removeContent(content)}><LuTrash2 aria-hidden="true" /></button>}</div>
       </header>
       <div className={styles.cardBody}>
         <div className={styles.cardContent}>

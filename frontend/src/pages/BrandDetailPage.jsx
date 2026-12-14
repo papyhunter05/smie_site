@@ -10,6 +10,7 @@ import { company as defaultCompany } from '../data/company.js'
 import { useSiteContent } from '../hooks/useSiteContent.js'
 import { loadProducts } from '../services/catalog.js'
 import { normalize } from '../utils/text.js'
+import plant from '../assets/plant-2.svg'
 import styles from './BrandDetailPage.module.css'
 
 export default function BrandDetailPage({ brand, logo, isTroppoBuono = false }) {
@@ -75,6 +76,7 @@ export default function BrandDetailPage({ brand, logo, isTroppoBuono = false }) 
       <Seo title={`${title} | SMIE Madagascar`} description={description} />
 
       <section className={styles.hero} aria-labelledby="brand-title">
+        <img className={styles.plant} src={plant} alt="" aria-hidden="true" />
         <Container className={styles.heroInner}>
           <div className={styles.logoWrap}>
             <Reveal variant="pop" className={styles.logoReveal}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  LuLayoutDashboard, LuTag, LuPackage, LuType, LuImage, LuNewspaper,
+  LuLayoutDashboard, LuTag, LuPackage, LuType, LuNewspaper,
   LuMenu, LuX, LuExternalLink, LuLogOut,
 } from 'react-icons/lu'
 import { useAuth } from '../auth/auth-context.js'
@@ -14,7 +14,6 @@ const NAV = [
   { to: '/admin/marques', label: 'Marques', Icon: LuTag },
   { to: '/admin/produits', label: 'Produits', Icon: LuPackage },
   { to: '/admin/textes', label: 'Textes du site', Icon: LuType },
-  { to: '/admin/medias', label: 'Médias', Icon: LuImage },
   { to: '/admin/actualites', label: 'Actualités', Icon: LuNewspaper },
 ]
 

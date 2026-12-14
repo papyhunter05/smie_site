@@ -131,6 +131,15 @@ function BrandCard({ brand, busy, onInfo, onEdit, onDelete, onToggleFavorite }) 
           disabled={busy}
           onClick={() => onToggleFavorite(brand)}
         />
+        <button
+          className={`${styles.iconButton} ${styles.brandCardInfoButton}`}
+          type="button"
+          aria-label={`Informations sur ${brand.name}`}
+          title="Informations"
+          onClick={() => onInfo(brand)}
+        >
+          <LuInfo aria-hidden="true" />
+        </button>
       </div>
       <div className={styles.brandCardInfo}>
         <h2 className={styles.brandCardName}>
@@ -162,25 +171,17 @@ function BrandCard({ brand, busy, onInfo, onEdit, onDelete, onToggleFavorite }) 
       </div>
       <AdminCardActions className={styles.brandCardActions}>
         <button
-          className={styles.iconButton}
-          type="button"
-          aria-label={`Informations sur ${brand.name}`}
-          title="Informations"
-          onClick={() => onInfo(brand)}
-        >
-          <LuInfo aria-hidden="true" />
-        </button>
-        <button
-          className={styles.iconButton}
+          className={`${styles.iconButton} ${styles.brandCardAction}`}
           type="button"
           aria-label={`Modifier ${brand.name}`}
           title="Modifier"
           onClick={() => onEdit(brand)}
         >
           <LuPencil aria-hidden="true" />
+          <span>Modifier</span>
         </button>
         <button
-          className={`${styles.iconButton} ${styles.dangerButton}`}
+          className={`${styles.iconButton} ${styles.dangerButton} ${styles.brandCardAction}`}
           type="button"
           aria-label={`Supprimer ${brand.name}`}
           title="Supprimer"
@@ -188,6 +189,7 @@ function BrandCard({ brand, busy, onInfo, onEdit, onDelete, onToggleFavorite }) 
           onClick={() => onDelete(brand)}
         >
           <LuTrash2 aria-hidden="true" />
+          <span>Supprimer</span>
         </button>
       </AdminCardActions>
     </AdminCard>

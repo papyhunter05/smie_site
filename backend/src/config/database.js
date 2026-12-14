@@ -62,11 +62,27 @@ db.exec(`
     texte TEXT NOT NULL,
     image BLOB,
     image_mime TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    published_at TEXT
   );
 
   CREATE INDEX IF NOT EXISTS idx_actualites_created_at ON actualites(created_at DESC);
+
+  CREATE TABLE IF NOT EXISTS actualite_images (
+    id_image INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_actualite INTEGER NOT NULL REFERENCES actualites(id_actualite) ON DELETE CASCADE,
+    image BLOB NOT NULL,
+    image_mime TEXT NOT NULL,
+    ordre INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+  CREATE INDEX IF NOT EXISTS idx_actualite_images_news ON actualite_images(id_actualite, ordre, id_image);
 `)
+
+db.exec(`INSERT INTO actualite_images (id_actualite, image, image_mime, ordre)
+  SELECT n.id_actualite, n.image, n.image_mime, 0 FROM actualites n
+  WHERE n.image IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM actualite_images i WHERE i.id_actualite = n.id_actualite)`)
 
 // Migrate the former categories/join-table model without discarding product or brand data.
 function tableExists(name) {
@@ -78,6 +94,10 @@ function addColumn(table, name, definition) {
 }
 
 addColumn('marques', 'is_alimentaire', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_alimentaire IN (0, 1))')
+addColumn('actualites', 'published_at', 'TEXT')
+db.exec(`UPDATE actualites
+  SET published_at = strftime('%Y-%m-%dT%H:%M:%fZ', created_at)
+  WHERE published_at IS NULL`)
 addColumn('marques', 'is_equipement', 'INTEGER NOT NULL DEFAULT 0 CHECK (is_equipement IN (0, 1))')
 addColumn('produits', 'type', 'TEXT')
 

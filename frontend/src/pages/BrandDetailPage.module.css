@@ -1,13 +1,18 @@
 .page { background: var(--color-white); }
 
-.hero { background: var(--color-white); }
+.hero { position: relative; overflow: hidden; background: var(--color-white); }
 .heroInner {
+  position: relative; z-index: 1;
   min-height: clamp(22rem, 39vw, 34rem);
   display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem;
 }
+.plant {
+  position: absolute; z-index: 0; right: -16.5rem; bottom: -0.5rem;
+  width: min(30vw, 40rem); height: auto; pointer-events: none;
+}
 .logoWrap { display: grid; place-items: center; min-width: 0; }
-.logoReveal { width: min(72%, 16rem); max-height: 15rem; }
-.brandLogo { display: block; width: 100%; max-height: 15rem; object-fit: contain; }
+.logoReveal { width: min(100%, 25.3125vw); }
+.brandLogo { display: block; width: 100%; object-fit: contain; }
 .intro { max-width: 30rem; }
 .eyebrow {
   display: flex; align-items: center; gap: 0.55rem;
@@ -72,9 +77,14 @@
 .catalogError button:hover { border-color: var(--color-blue-light); background: var(--color-blue-light); }
 
 @media (prefers-reduced-motion: no-preference) {
+  .logoReveal[data-inview='true'] .brandLogo { animation: logoBreath 4s ease-in-out 1s infinite; }
   .productGrid { transition: opacity 170ms ease; }
   .productGrid[data-filtering='true'] { opacity: 0; pointer-events: none; }
   .productCard { transition: transform 220ms ease, box-shadow 220ms ease; }
+}
+@keyframes logoBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .productCard:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgb(0 0 0 / 20%); }
@@ -82,8 +92,8 @@
 
 @media (max-width: 899px) {
   .heroInner { grid-template-columns: 1fr; gap: 1.5rem; padding-block: 3rem; }
-  .logoReveal { width: min(55%, 13rem); max-height: 11rem; }
-  .brandLogo { max-height: 11rem; }
+  .logoReveal { width: min(100%, 297px); }
+  .plant { width: min(45vw, 17rem); bottom: -1.5rem; }
   .intro { margin-inline: auto; text-align: center; }
   .eyebrow { justify-content: center; }
   .actions { justify-content: center; margin-top: 1.25rem; }

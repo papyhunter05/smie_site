@@ -922,6 +922,18 @@
   background: linear-gradient(135deg, #edf5f9, #fff 70%);
 }
 
+.brandCardInfoButton {
+  position: absolute;
+  z-index: 2;
+  top: 0.7rem;
+  left: 0.7rem;
+  width: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(15 39 67 / 0.16);
+}
+
 .brandCardLogo {
   position: absolute;
   inset: 0;
@@ -1002,6 +1014,22 @@
 
 .brandCardActions .iconButton {
   min-height: 38px;
+}
+
+.brandCardActions {
+  justify-content: space-between;
+}
+
+.brandCardActions .brandCardAction {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  gap: 0.5rem;
+  padding: 0.45rem 0.7rem;
+}
+
+.brandCardActions .dangerButton {
+  margin-left: auto;
 }
 
 @media (max-width: 640px) {

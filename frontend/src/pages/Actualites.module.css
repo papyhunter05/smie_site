@@ -1,14 +1,23 @@
-.page { overflow: hidden; background: var(--color-white); }
-.intro { padding: clamp(2.5rem, 6vw, 5rem) 0 2.5rem; }
+.page { position: relative; isolation: isolate; overflow: hidden; background: var(--color-white); }
+.page > :not(.pageDecorations) { position: relative; z-index: 1; }
+.pageDecorations { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; inset: 0; }
+.madagascarFlag, .italyFlag { position: absolute; width: clamp(17rem, 29vw, 30rem); height: auto; opacity: 0.16; object-fit: contain; }
+.madagascarFlag { top: clamp(11rem, 17vh, 18rem); right: calc(clamp(17rem, 29vw, 30rem) * -0.5); }
+.italyFlag { bottom: clamp(9rem, 16vh, 17rem); left: calc(clamp(17rem, 29vw, 30rem) * -0.5); }
+.intro { position: relative; z-index: 1; padding: clamp(2.5rem, 6vw, 5rem) 0 2.5rem; }
 .eyebrow { color: var(--color-red); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
 .title { margin: 0.25rem 0 0.6rem; color: var(--color-blue-dark); font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
 .title em { color: var(--color-red); font-style: italic; }
 .lead { max-width: 42rem; color: #566779; font-size: 1rem; }
-.newsSection { padding: 0 0 clamp(3rem, 7vw, 6rem); }
+.newsSection { position: relative; z-index: 1; padding: 0 0 clamp(3rem, 7vw, 6rem); }
 .newsList {
-  display: grid; width: 100%; max-width: var(--content-max); gap: clamp(1.5rem, 3vw, 2.5rem);
+  position: relative; display: block; width: 100%; max-width: var(--content-max);
   margin-inline: auto; padding-inline: clamp(1rem, 2.5vw, 2rem); box-sizing: border-box;
 }
+.newsList:has(.newsEntry)::before { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #dce8ef; content: ''; transform: translateX(-50%); }
+.newsEntry { position: absolute; top: 0; width: calc(50% - 3rem); min-width: 0; }
+.newsEntryLeft { left: 0; }
+.newsEntryRight { right: 0; }
 .newsCard {
   position: relative; min-height: 26rem; max-height: 40rem; aspect-ratio: 2.05;
   overflow: hidden; border-radius: 8px; background: var(--color-blue-dark);
@@ -19,15 +28,39 @@
   width: 53%; overflow: hidden; background: #f3f1eb;
 }
 .imageFrame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.galleryMainImage { position: absolute; inset: 0; }
+.galleryControls { position: absolute; z-index: 2; right: 0.85rem; bottom: 0.85rem; left: 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; opacity: 0; pointer-events: none; transform: translateY(calc(100% + 1rem)); transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+.newsCard:hover .galleryControls, .newsCard:focus-within .galleryControls { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.galleryArrow { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border: 1px solid rgb(255 255 255 / 0.8); border-radius: 50%; background: var(--color-blue-light); color: #fff; cursor: pointer; box-shadow: 0 3px 10px rgb(15 39 67 / 0.24); transition: background-color 0.15s ease, transform 0.15s ease; }
+.galleryArrow:hover { transform: scale(1.06); background: var(--color-blue-dark); }
+.galleryArrow:focus-visible, .galleryDot:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.galleryThumbnails { display: flex; min-width: 0; justify-content: center; gap: 0.55rem; }
+.galleryDot { width: 10px; height: 10px; padding: 0; border: 1px solid rgb(255 255 255 / 0.9); border-radius: 50%; background: #123d65; cursor: pointer; box-shadow: 0 2px 6px rgb(15 39 67 / 0.3); transition: background-color 0.15s ease, transform 0.15s ease; }
+.galleryDot:hover { transform: scale(1.2); background: #087eb9; }
+.galleryDotActive { transform: scale(1.25); background: #53c8ff; }
 .imageFallback { display: grid; width: 100%; height: 100%; place-content: center; justify-items: center; gap: 0.65rem; color: var(--color-blue-dark); font-size: 1.25rem; font-weight: 800; }
 .imageFallback svg { width: 2.5rem; height: 2.5rem; color: var(--color-blue-light); }
 .copy {
-  width: 52%; height: 100%; padding: 3% 2.5%; box-sizing: border-box;
+  display: flex; flex-direction: column; width: 52%; height: 100%; padding: 3% 2.5%; box-sizing: border-box;
   color: var(--color-blue-dark);
 }
+.newsDate { position: absolute; z-index: 3; top: 5rem; display: inline-flex; width: max-content; align-items: center; gap: 0.45rem; padding: 0.55rem 0.7rem; border-radius: 4px; background: var(--color-blue-light); color: #fff; font-size: 0.74rem; font-weight: 850; line-height: 1.2; white-space: nowrap; transform: translateX(-50%) rotate(-90deg); transform-origin: center; }
+.newsEntryLeft .newsDate { left: calc(100% + 3rem); }
+.newsEntryRight .newsDate { left: -3rem; }
+.newsDate svg { width: 0.9rem; height: 0.9rem; color: #fff; }
 .alternate .imageFrame { right: auto; left: -4.9%; }
 .alternate .copy { margin-left: auto; }
 .alternate .typeBlock { justify-items: end; text-align: right; }
+.newsCardCompact { display: flex; min-height: 0; max-height: none; flex-direction: column; aspect-ratio: auto; }
+.newsCardCompact .cardInner { position: relative; inset: auto; display: flex; flex: 1; flex-direction: column; }
+.newsCardCompact .imageFrame { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1.45; }
+.newsCardCompact.alternate .imageFrame { right: auto; left: auto; }
+.newsCardCompact .copy { width: 100%; height: auto; flex: 1; padding: 1.1rem; }
+.newsCardCompact.alternate .copy { margin-left: 0; }
+.newsCardCompact.alternate .typeBlock { justify-items: start; text-align: left; }
+.newsCardCompact .type { font-size: clamp(1rem, 1.5vw, 1.25rem); }
+.newsCardCompact .story { margin-top: 0.9rem; }
+.newsCardCompact .story h2 { font-size: clamp(1rem, 1.35vw, 1.3rem); }
 .typeBlock { display: grid; justify-items: start; gap: 0.55rem; text-align: left; }
 .type { display: grid; margin: 0; color: var(--color-blue-dark); font-size: clamp(1.3rem, 2.8vw, 2.1rem); font-style: normal; font-weight: 850; line-height: 1.03; text-transform: uppercase; }
 .type > span:only-child { color: var(--color-red); font-style: italic; }
@@ -35,17 +68,6 @@
 .story { margin-top: clamp(3rem, 7vw, 5.5rem); }
 .story h2 { margin: 0 0 0.6rem; color: var(--color-blue-dark); font-size: clamp(1.15rem, 2.1vw, 1.75rem); font-style: italic; font-weight: 800; line-height: 1.1; text-transform: uppercase; }
 .text { margin: 0; color: #182634; font-size: clamp(0.75rem, 0.78vw, 0.72rem); line-height: 1.32; white-space: pre-line; }
-.decoration {
-  --decoration-size: clamp(7rem, 11vw, 9rem);
-  position: absolute; z-index: 2; bottom: -2rem;
-  left: calc(var(--decoration-size) * -0.08); width: var(--decoration-size); height: auto;
-  transform: rotate(45deg); filter: drop-shadow(0 5px 5px rgb(15 39 67 / 0.25)); pointer-events: none;
-}
-.bottleDecoration {
-  --bottle-height: clamp(7rem, 10vw, 8rem);
-  right: 2.5rem; bottom: -5.5rem; left: auto;
-  width: auto; height: 45%; transform: rotate(45deg); transform-origin: center;
-}
 .state { padding: 3rem 1rem; color: #566779; text-align: center; }
 .emptyState { display: grid; min-height: 15rem; place-content: center; justify-items: center; gap: 0.5rem; padding: 2rem; border: 1px solid #dce5ec; border-radius: 8px; color: var(--color-blue-dark); text-align: center; }
 .emptyState svg { width: 2.5rem; height: 2.5rem; color: var(--color-blue-light); }
@@ -53,7 +75,14 @@
 .emptyState p { color: #68788a; }
 
 @media (max-width: 760px) and (min-width: 521px) {
+  .newsList { height: auto !important; display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+  .newsList:has(.newsEntry)::before { left: calc(clamp(1rem, 2.5vw, 2rem) + 1.25rem); transform: none; }
+  .newsEntry { position: relative; top: auto !important; right: auto; left: auto; display: grid; width: 100%; grid-column: 1; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.75rem; }
+  .newsEntry .newsDate { position: static; grid-column: 1; grid-row: 1; justify-self: center; align-self: start; margin-top: 4rem; transform: rotate(-90deg); }
+  .newsEntryLeft .newsDate, .newsEntryRight .newsDate { left: auto; }
+  .newsEntry .newsCard { grid-column: 2; grid-row: 1; }
   .newsCard { height: 24rem; min-height: 0; max-height: none; aspect-ratio: auto; }
+  .newsCardCompact { height: auto; }
   .copy { width: 55%; padding: 3%; }
   .imageFrame { right: -4.8%; width: 45%; }
   .alternate .imageFrame { right: auto; left: -4.8%; }
@@ -61,11 +90,17 @@
   .story { margin-top: 2.5rem; }
   .story h2 { margin-bottom: 0.4rem; font-size: clamp(0.9rem, 2vw, 1.1rem); }
   .text { font-size: 0.66rem; line-height: 1.35; }
-  .decoration { --decoration-size: 5.5rem; }
 }
 
 @media (max-width: 520px) {
+  .newsList { height: auto !important; display: grid; grid-template-columns: 1fr; gap: 1.5rem; padding-left: 0.75rem; }
+  .newsList:has(.newsEntry)::before { left: 1.45rem; }
+  .newsEntry { position: relative; top: auto !important; right: auto; left: auto; display: grid; width: 100%; grid-column: 1; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.6rem; }
+  .newsEntry .newsDate { position: static; grid-column: 1; grid-row: 1; justify-self: center; align-self: start; margin-top: 4rem; transform: rotate(-90deg); }
+  .newsEntryLeft .newsDate, .newsEntryRight .newsDate { left: auto; }
+  .newsEntry .newsCard { grid-column: 2; grid-row: 1; }
   .newsCard { height: auto; min-height: 0; max-height: none; aspect-ratio: auto; padding: 0.75rem 0.75rem 1.5rem; }
+  .newsCardCompact { padding: 0; }
   .cardInner { position: relative; inset: auto; display: flex; flex-direction: column; }
   .imageFrame { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1.45; }
   .alternate .imageFrame { right: auto; left: auto; }
@@ -75,6 +110,5 @@
   .story { margin-top: 1.5rem; }
   .story h2 { font-size: 1.2rem; }
   .text { font-size: 0.82rem; }
-  .decoration { --decoration-size: 5.5rem; }
-  .bottleDecoration { --bottle-height: 6rem; right: 1rem; bottom: 1rem; }
+  .galleryControls { opacity: 1; pointer-events: auto; transform: translateY(0); }
 }
