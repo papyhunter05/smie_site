@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: smie-api-demo
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: cd backend && npm ci
+    startCommand: cd backend && npm run seed && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGINS
+        sync: false
