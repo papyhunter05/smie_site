@@ -121,6 +121,12 @@
   animation: flagStretch 3.5s linear 0.5s forwards;
 }
 
+.logoHoldExpanding img {
+  animation:
+    logoGrow 3.5s ease-out 0.5s forwards,
+    logoShadow 3.5s ease-out 0.5s forwards;
+}
+
 @keyframes flagStretch {
   0% { width: var(--hold-flag-width); }
   14.3% { width: calc(var(--hold-flag-width) - 8px); }
@@ -129,4 +135,19 @@
     animation-timing-function: cubic-bezier(0.7, 0, 1, 1);
   }
   100% { width: 100vw; }
+}
+
+@keyframes logoGrow {
+  to { transform: scale(1.07); }
+}
+
+@keyframes logoShadow {
+  to { filter: drop-shadow(0 2px 5px rgb(15 39 67 / 0.24)); }
+}
+
+@media (max-width: 1023px) {
+  .logoHoldStart::before,
+  .logoHoldExpanding::before {
+    display: none;
+  }
 }

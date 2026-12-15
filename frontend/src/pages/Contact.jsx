@@ -117,11 +117,11 @@ export default function Contact() {
                 <div className={styles.nameFields}>
                   <label className={styles.field}>
                     <span>Nom <b aria-hidden="true">*</b></span>
-                    <input name="lastName" autoComplete="family-name" placeholder="Ex : RAKOTONIAINA" required />
+                    <input name="lastName" autoComplete="family-name" placeholder="Ex : RAKOTO" required />
                   </label>
                   <label className={styles.field}>
                     <span>Prénom <b aria-hidden="true">*</b></span>
-                    <input name="firstName" autoComplete="given-name" placeholder="Ex : Herinavalona" required />
+                    <input name="firstName" autoComplete="given-name" placeholder="Ex : Jean" required />
                   </label>
                 </div>
                 <label className={styles.field}>
