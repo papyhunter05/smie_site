@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  LuLayoutDashboard, LuTag, LuPackage, LuType, LuNewspaper, LuUsers,
+  LuTag, LuPackage, LuType, LuNewspaper, LuUsers,
   LuMenu, LuX, LuExternalLink, LuLogOut,
 } from 'react-icons/lu'
 import { useAuth } from '../auth/auth-context.js'
@@ -10,7 +10,6 @@ import plant from '../../assets/plant-2.svg'
 import styles from './AdminLayout.module.css'
 
 const NAV = [
-  { to: '/admin', label: 'Tableau de bord', Icon: LuLayoutDashboard, end: true },
   { to: '/admin/marques', label: 'Marques', Icon: LuTag },
   { to: '/admin/produits', label: 'Produits', Icon: LuPackage },
   { to: '/admin/textes', label: 'Textes du site', Icon: LuType },

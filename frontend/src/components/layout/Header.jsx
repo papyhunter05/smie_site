@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { FaFacebook, FaLinkedin, FaInstagram, FaTiktok, FaDiscord } from 'react-icons/fa6'
 import { LuMail, LuPhone, LuMenu, LuX } from 'react-icons/lu'
 import Container from '../ui/Container.jsx'
@@ -41,8 +41,14 @@ export default function Header() {
   const company = useSiteContent('company', defaultCompany)
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const navRef = useRef(null)
+  const logoHoldTimer = useRef(null)
+  const logoHoldFrame = useRef(null)
+  const logoHoldActivated = useRef(false)
   const hasMeasuredIndicator = useRef(false)
+  const [logoHoldStage, setLogoHoldStage] = useState('')
+  const [logoHoldStyle, setLogoHoldStyle] = useState(null)
   const [indicator, setIndicator] = useState({ x: 0, y: 0, width: 0, visible: false, animated: false })
 
   useLayoutEffect(() => {
@@ -81,6 +87,36 @@ export default function Header() {
   // Ferme le menu quand on change de page
   useEffect(() => setOpen(false), [pathname])
 
+  useEffect(() => () => {
+    window.clearTimeout(logoHoldTimer.current)
+    window.cancelAnimationFrame(logoHoldFrame.current)
+  }, [])
+
+  function cancelLogoHold() {
+    window.clearTimeout(logoHoldTimer.current)
+    window.cancelAnimationFrame(logoHoldFrame.current)
+    logoHoldTimer.current = null
+    logoHoldFrame.current = null
+    setLogoHoldStage('')
+    setLogoHoldStyle(null)
+  }
+
+  function startLogoHold(event) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    cancelLogoHold()
+    logoHoldActivated.current = false
+    const bounds = event.currentTarget.getBoundingClientRect()
+    setLogoHoldStyle({
+      '--hold-flag-width': `${bounds.width}px`,
+    })
+    setLogoHoldStage('start')
+    logoHoldFrame.current = window.requestAnimationFrame(() => setLogoHoldStage('expanding'))
+    logoHoldTimer.current = window.setTimeout(() => {
+      logoHoldActivated.current = true
+      navigate('/admin')
+    }, 4000)
+  }
+
   // Bloque le scroll du fond + touche Échap quand le menu mobile est ouvert
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
@@ -112,7 +148,23 @@ export default function Header() {
 
       <header className={styles.header}>
         <Container className={styles.bar}>
-          <Link to="/" className={styles.logo} aria-label="SMIE, retour à l'accueil">
+          <Link
+            to="/"
+            className={`${styles.logo} ${logoHoldStage ? styles[`logoHold${logoHoldStage === 'start' ? 'Start' : 'Expanding'}`] : ''}`}
+            style={logoHoldStyle}
+            aria-label="SMIE, retour à l'accueil"
+            onPointerDown={startLogoHold}
+            onPointerUp={cancelLogoHold}
+            onPointerCancel={cancelLogoHold}
+            onPointerLeave={cancelLogoHold}
+            onContextMenu={(event) => event.preventDefault()}
+            onClick={(event) => {
+              if (logoHoldActivated.current) {
+                event.preventDefault()
+                logoHoldActivated.current = false
+              }
+            }}
+          >
             <img src={logo} alt="" width="64" height="64" />
           </Link>
 
