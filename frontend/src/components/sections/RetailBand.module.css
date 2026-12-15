@@ -1,4 +1,5 @@
 .band {
+  position: relative; isolation: isolate;
   overflow-x: clip;                          /* les glissements ne créent jamais de barre horizontale */
   padding: clamp(2.5rem, 5vw, 6rem) 0;
   background: var(--color-blue-light);
@@ -7,6 +8,7 @@
 .inner { display: grid; gap: 2rem; align-items: center; }
 
 .text { --shift: 40px; }
+.introPanel { display: contents; }
 .title {
   margin: 0.6rem 0 1.25rem;
   font-size: clamp(2.25rem, 1rem + 3.2vw, 4.2rem);
@@ -22,10 +24,27 @@
   filter: drop-shadow(0 16px 20px rgb(15 39 67 / 42%));
 }
 
+@media (max-width: 899px) {
+  .inner { position: static; }
+  .text { position: relative; z-index: 1; }
+  .introPanel {
+    display: flow-root; padding: 1rem; border: 0; border-radius: 10px;
+    background: radial-gradient(ellipse at center, rgb(4 158 239 / 0.94) 30%, rgb(4 158 239 / 0.68) 68%, rgb(4 158 239 / 0.28) 86%, transparent 100%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .media {
+    position: absolute; z-index: 0; top: 1rem; right: 0; left: auto;
+    width: clamp(12rem, 52vw, 20rem); height: auto; overflow: visible;
+  }
+  .imageFrame { width: 100%; height: auto; }
+  .media img { width: 100%; height: auto; object-fit: contain; }
+}
+
 @media (min-width: 900px) {
   .inner { grid-template-columns: 1fr 1fr; }
   .text { --shift: 70px; }
   .media { --shift: 90px; width: min(100%, 30vw); }
+  .introPanel { display: contents; }
   .band[data-variant='equipment'] .media { height: 23.333vw; }
   .band[data-variant='equipment'] .imageFrame { position: relative; width: 100%; height: 100%; }
   .band[data-variant='equipment'] .imageFrame img {

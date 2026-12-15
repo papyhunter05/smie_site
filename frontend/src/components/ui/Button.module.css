@@ -8,6 +8,7 @@
 }
 .btn:hover { transform: translateY(-1px); }
 .btn:focus-visible { outline: 3px solid var(--color-blue-light); outline-offset: 2px; }
+.btn > svg { flex: 0 0 auto; }
 .green { background: var(--color-blue-light); }
 .green:hover { background: #0287cf; }
 .dark { background: var(--color-blue-dark); }

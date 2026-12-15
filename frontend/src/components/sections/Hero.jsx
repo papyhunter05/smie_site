@@ -26,50 +26,51 @@ export default function Hero({
 
       <Container className={styles.inner}>
         <div className={styles.content}>
-          {showroom && (
-            <p className={styles.showroom}>
-              <LuMapPin aria-hidden="true" />
-              <span>
-                <strong>{company.primaryLocation.name} :</strong> équipements et produits exposés,{' '}
-                {company.hoursShort}.{' '}
-                <a href={company.directionsHref}>Itinéraire</a>
-              </span>
+          <div className={styles.introPanel}>
+            {showroom && (
+              <p className={styles.showroom}>
+                <LuMapPin aria-hidden="true" />
+                <span>
+                  <strong>{company.primaryLocation.name} :</strong> équipements et produits exposés,{' '}
+                  {company.hoursShort}.{' '}
+                  <a href={company.directionsHref}>Itinéraire</a>
+                </span>
+              </p>
+            )}
+
+            <p className={styles.eyebrow}>
+              <span className={styles.flag} aria-hidden="true" />
+              {eyebrow}
             </p>
-          )}
 
-          <p className={styles.eyebrow}>
-            <span className={styles.flag} aria-hidden="true" />
-            {eyebrow}
-          </p>
+            <h1 id="hero-title" className={styles.title}>
+              <span>{first}</span>
+              <em>{second}</em>
+            </h1>
 
-          <h1 id="hero-title" className={styles.title}>
-            <span>{first}</span>
-            <em>{second}</em>
-          </h1>
+            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+            <p className={styles.lead}>{text}</p>
 
-          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+            {features.length > 0 && (
+              <ul className={styles.features}>
+                {features.map(({ title: featureTitle, text: featureText }) => (
+                  <li className={styles.feature} key={featureTitle}>
+                    <span className={styles.featureMark} aria-hidden="true" />
+                    <div>
+                      <h2 className={styles.featureTitle}>{featureTitle}</h2>
+                      <p>{featureText}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          <p className={styles.lead}>{text}</p>
-
-          {features.length > 0 && (
-            <ul className={styles.features}>
-              {features.map(({ title: featureTitle, text: featureText }) => (
-                <li className={styles.feature} key={featureTitle}>
-                  <span className={styles.featureMark} aria-hidden="true" />
-                  <div>
-                    <h2 className={styles.featureTitle}>{featureTitle}</h2>
-                    <p>{featureText}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className={styles.actions}>
-            <Button href={company.whatsappHref} variant="dark" icon={<FaWhatsapp aria-hidden="true" />}
-                    target="_blank" rel="noopener noreferrer">
-              Contacter un conseiller
-            </Button>
+            <div className={styles.actions}>
+              <Button href={company.whatsappHref} variant="dark" icon={<FaWhatsapp aria-hidden="true" />}
+                      target="_blank" rel="noopener noreferrer">
+                Contacter un conseiller
+              </Button>
+            </div>
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 .hero { position: relative; overflow: hidden; background: var(--color-bg-soft); padding: 0.75rem 0 3rem; }
-.inner { display: grid; gap: 2rem; align-items: center; }
+.inner { position: relative; z-index: 1; display: grid; gap: 2rem; align-items: center; }
 .content { max-width: 34rem; }
+.introPanel { display: contents; }
 
 .showroom { display: flex; align-items: flex-start; gap: 0.4rem; margin-bottom: 1.25rem; font-size: 0.75rem; }
 .showroom svg { flex: none; margin-top: 2px; color: var(--color-red); }
@@ -90,9 +91,27 @@
   max-width: 130px;
   height: auto;
 }
-.plant { display: none; position: absolute; left: 0; bottom: 0; width: clamp(120px, 14vw, 190px); height: auto; pointer-events: none; }
+.plant { display: none; position: absolute; z-index: 0; left: 0; bottom: 0; width: clamp(120px, 14vw, 190px); height: auto; pointer-events: none; }
+
+@media (max-width: 1199px) {
+  .hero { isolation: isolate; }
+  .inner { position: static; }
+  .content { position: relative; z-index: 1; }
+  .introPanel {
+    position: relative; display: flow-root; margin-bottom: 1rem; padding: 1rem;
+    border: 0; border-radius: 10px;
+    background: radial-gradient(ellipse at center, rgb(238 245 249 / 0.94) 30%, rgb(238 245 249 / 0.68) 68%, rgb(238 245 249 / 0.28) 86%, transparent 100%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .media {
+    position: absolute; z-index: 0; top: 1rem; right: 0; left: auto;
+    width: clamp(14rem, 64vw, 25rem); height: auto; overflow: visible;
+  }
+  .tags, .stamp { display: none; }
+}
 
 @media (min-width: 1200px) {
+  .introPanel { display: contents; }
   .hero {
     display: flex; align-items: flex-start;
     padding: clamp(1rem, 1.8vw, 1.75rem) 0 clamp(2rem, 3vw, 3rem);

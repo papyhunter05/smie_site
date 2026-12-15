@@ -1,5 +1,6 @@
 .why {
   position: relative;
+  overflow-x: clip;
   padding: 0 0 4.5rem;
   background: var(--color-blue-light);
   color: var(--color-blue-dark);
@@ -13,7 +14,15 @@
   pointer-events: none;
 }
 
+.italyTower {
+  position: absolute; z-index: 1; right: 0; bottom: calc(100% - 19px);
+  width: clamp(4.5rem, 15vw, 6rem); height: auto; opacity: 0.22;
+  transform: translateX(40%);
+  pointer-events: none;
+}
+
 .inner { display: grid; gap: 2.5rem; align-items: center; }
+.introPanel { display: contents; }
 
 .title {
   margin-bottom: 1.75rem;
@@ -37,10 +46,27 @@
 .mediaInner { position: relative; width: min(100%, 520px); margin-inline: auto; }
 .photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
 
+@media (max-width: 1023px) {
+  .inner { position: static; }
+  .media {
+    position: absolute; z-index: 0; top: 0; right: 0; left: auto;
+    width: clamp(12rem, 52vw, 20rem); height: auto; overflow: visible;
+  }
+  .media > div { width: 100%; max-width: none; height: auto; margin: 0; }
+  .media > div > img { width: 100%; height: auto; border-radius: 50%; object-fit: cover; }
+  .content { position: relative; z-index: 2; }
+  .introPanel {
+    display: flow-root; padding: 1rem; border: 0; border-radius: 10px;
+    background: radial-gradient(ellipse at center, rgb(4 158 239 / 0.94) 30%, rgb(4 158 239 / 0.68) 68%, rgb(4 158 239 / 0.28) 86%, transparent 100%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+}
+
 @media (min-width: 1024px) {
   .why { padding: 0 0 5.5rem; }
   .inner { grid-template-columns: 1fr var(--round-size); gap: clamp(2rem, 4vw, 4rem); }
   .media { justify-self: end; }
+  .introPanel { display: contents; }
 }
 
 /* Animations (uniquement si le visiteur ne les a pas désactivées) */

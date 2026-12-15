@@ -23,26 +23,27 @@ export default function RetailBand({ variant = 'food' }) {
     <section className={styles.band} data-variant={variant} aria-labelledby={titleId}>
       <Container className={styles.inner}>
         <div className={styles.text}>
-          <Reveal variant="left"><Eyebrow tone="dark">Grande distribution</Eyebrow></Reveal>
+          <div className={styles.introPanel}>
+            <Reveal variant="left"><Eyebrow tone="dark">Grande distribution</Eyebrow></Reveal>
 
-          <Reveal as="h2" id={titleId} variant="left" delay={1} className={styles.title}>
-            <span>Supermarché</span>
-            <span>et chaîne de</span>
-            <span>magasins.</span>
-          </Reveal>
+            <Reveal as="h2" id={titleId} variant="left" delay={1} className={styles.title}>
+              <span>Supermarché</span>
+              <span>et chaîne de</span>
+              <span>magasins.</span>
+            </Reveal>
+            <Reveal as="p" variant="left" delay={2} className={styles.desc}>
+              Vous êtes acheteur pour la grande distribution ? Décrivez-nous vos points de vente et
+              les familles de produits qui vous intéressent : un conseiller vous propose une offre
+              adaptée à partir de notre stock.
+            </Reveal>
 
-          <Reveal as="p" variant="left" delay={2} className={styles.desc}>
-            Vous êtes acheteur pour la grande distribution ? Décrivez-nous vos points de vente et
-            les familles de produits qui vous intéressent : un conseiller vous propose une offre
-            adaptée à partir de notre stock.
-          </Reveal>
-
-          <Reveal delay={3} className={styles.actions}>
-            <Button href={company.whatsappHref} variant="dark" icon={<FaWhatsapp aria-hidden="true" />}
-                    target="_blank" rel="noopener noreferrer">
-              Contacter un conseiller
-            </Button>
-          </Reveal>
+            <Reveal delay={3} className={styles.actions}>
+              <Button href={company.whatsappHref} variant="dark" icon={<FaWhatsapp aria-hidden="true" />}
+                      target="_blank" rel="noopener noreferrer">
+                Contacter un conseiller
+              </Button>
+            </Reveal>
+          </div>
         </div>
 
         <Reveal variant="right" delay={1} className={styles.media}>

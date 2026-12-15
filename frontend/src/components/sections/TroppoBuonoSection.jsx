@@ -46,8 +46,8 @@ export default function TroppoBuonoSection() {
           </Reveal>
 
           <Reveal delay={3} className={styles.actions}>
-            <Button to="/troppo-buono" variant="dark">
-              Tous les produits Troppo Buono, avec filtre <LuArrowRight aria-hidden="true" />
+            <Button to="/troppo-buono" variant="dark" endIcon={<LuArrowRight aria-hidden="true" />}>
+              Tous les produits Troppo Buono, avec filtre
             </Button>
           </Reveal>
         </div>

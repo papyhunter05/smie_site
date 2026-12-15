@@ -30,17 +30,19 @@ export default function AboutSection({ titleAs = 'h2' }) {
         </div>
 
         <div className={styles.text}>
-          <Title id="about-title" className={`${styles.title} reveal`} style={{ '--i': 1 }}>
-            {content.title}<em>{content.titleHighlight}</em>
-          </Title>
-          <Subtitle className={`${styles.subtitle} reveal`} style={{ '--i': 2 }}>
-            {content.subtitle}
-          </Subtitle>
-          {content.paragraphs.map((paragraph, index) => (
-            <p className="reveal" style={{ '--i': index + 3 }} key={`${index}-${paragraph.slice(0, 24)}`}>
-              {paragraph}
-            </p>
-          ))}
+          <div className={styles.introPanel}>
+            <Title id="about-title" className={`${styles.title} reveal`} style={{ '--i': 1 }}>
+              {content.title}<em>{content.titleHighlight}</em>
+            </Title>
+            <Subtitle className={`${styles.subtitle} reveal`} style={{ '--i': 2 }}>
+              {content.subtitle}
+            </Subtitle>
+            {content.paragraphs.map((paragraph, index) => (
+              <p className="reveal" style={{ '--i': index + 3 }} key={`${index}-${paragraph.slice(0, 24)}`}>
+                {paragraph}
+              </p>
+            ))}
+          </div>
         </div>
       </Container>
     </section>
