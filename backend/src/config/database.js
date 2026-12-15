@@ -211,6 +211,10 @@ migrateContent('company', (value) => {
   return changed ? { ...value, locations } : value
 })
 
+migrateContent('company', (value) => Object.hasOwn(value, 'stockReferences')
+  ? value
+  : { ...value, stockReferences: 494 })
+
 migrateContent('trades', (value) => Array.isArray(value)
   ? value.map(({ brandCount, brands, ...trade }) => trade)
   : value)
@@ -225,13 +229,33 @@ migrateContent('whyUs', (value) => Array.isArray(value) ? value.map((item, index
 
 migrateContent('categoryHeroes', (value) => {
   if (!value?.equipment?.text) return value
-  return {
+  const next = {
     ...value,
     equipment: {
       ...value.equipment,
       text: value.equipment.text.replace(/en showroom de Morarano Alarobia/gi, 'dans notre showroom'),
     },
   }
+  if (value.equipment?.text?.startsWith('Un équipement professionnel doit tourner tous les jours.')) {
+    next.equipment = {
+      ...next.equipment,
+      subtitle: 'Machines et équipements professionnels italiens, en stock',
+      text: 'Des machines italiennes pour les professionnels de la restauration, de la boulangerie, de la pâtisserie et de la grande distribution. SMIE vous accompagne de la visite technique au choix du matériel, puis assure la livraison, l’installation, la mise en service et la formation de vos équipes. Après la vente, notre équipe à Madagascar reste votre interlocuteur pour l’entretien, le dépannage et les pièces détachées.',
+    }
+  }
+  if (Array.isArray(value.equipment?.features) && value.equipment.features.length > 0) {
+    next.equipment = { ...next.equipment, features: [] }
+  }
+  if (value.food?.eyebrow === 'Alimentaire' && value.food?.titleLines?.[0] === 'Équipement'
+    && value.food?.text?.startsWith('SMIE distribue des équipements professionnels italiens conçus pour un usage quotidien')) {
+    next.food = {
+      ...value.food,
+      titleLines: ['Produits', 'alimentaires.'],
+      subtitle: 'Pour l’hôtellerie, la restauration et la grande distribution',
+      text: 'SMIE importe des produits alimentaires italiens de grandes marques : pâtes, huile d’olive, tomates et sauces, conserves, café et thé, vins, boissons, charcuterie et fromages, et tout ce qu’il faut pour la pâtisserie, la boulangerie et la glace, de la margarine aux caissettes. Elle propose aussi des pâtes fraîches, des sauces, des fromages frais et des bases glace liquides prêtes à l’emploi. Formats professionnels pour les hôtels, les restaurants, les bars, les pâtisseries, les glaciers et la grande distribution, tout en stock à Madagascar, avec un seul interlocuteur.',
+    }
+  }
+  return next
 })
 
 db.prepare('DELETE FROM contenus WHERE cle = ?').run('stats')

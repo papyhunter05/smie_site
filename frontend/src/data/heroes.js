@@ -30,7 +30,10 @@ export const categoryHeroes = {
   equipment: {
     eyebrow: 'Équipement',
     titleLines: ['Équipement', 'professionnel.'],
-    text: 'Un équipement professionnel doit tourner tous les jours. Vous pouvez voir nos équipements dans notre showroom avant de choisir. Notre équipe à Madagascar les installe, les met en service et reste votre interlocuteur après la vente : entretien, dépannage et pièces.',
+    subtitle: 'Machines et équipements professionnels italiens, en stock',
+    text: 'Des machines italiennes pour les professionnels de la restauration, de la boulangerie, de la pâtisserie et de la grande distribution. SMIE vous accompagne de la visite technique au choix du matériel, puis assure la livraison, l’installation, la mise en service et la formation de vos équipes. Après la vente, notre équipe à Madagascar reste votre interlocuteur pour l’entretien, le dépannage et les pièces détachées.',
+    features: [],
+    /*
     features: [
       {
         title: 'Visite technique',
@@ -53,6 +56,7 @@ export const categoryHeroes = {
         text: 'Garantie d’un an sur les machines.',
       },
     ],
+    */
     image: {
       sm: equipSm, lg: equipLg,
       alt: 'Machine à café, trancheur, four et vitrine réfrigérée : équipement professionnel italien',

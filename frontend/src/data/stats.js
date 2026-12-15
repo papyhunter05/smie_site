@@ -12,5 +12,6 @@ export function getStats(companyValue = company) {
     { value: getYearsOfExperience(), label: "Années d'expérience à Madagascar" },
     { value: brands.length, label: 'Marques distribuées' },
     { value: showrooms.length, pad: 2, label: showroomLabel },
+    { value: companyValue.stockReferences ?? 494, label: 'Références en stock' },
   ]
 }

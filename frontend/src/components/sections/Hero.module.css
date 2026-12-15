@@ -1,4 +1,4 @@
-.hero { position: relative; overflow: hidden; background: var(--color-bg-soft); padding: 1.5rem 0 3rem; }
+.hero { position: relative; overflow: hidden; background: var(--color-bg-soft); padding: 0.75rem 0 3rem; }
 .inner { display: grid; gap: 2rem; align-items: center; }
 .content { max-width: 34rem; }
 
@@ -92,11 +92,10 @@
 }
 .plant { display: none; position: absolute; left: 0; bottom: 0; width: clamp(120px, 14vw, 190px); height: auto; pointer-events: none; }
 
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .hero {
-    display: flex; align-items: center;
-    min-height: clamp(620px, 56vw, 806px);  /* 806px à partir de ~1440px de large */
-    padding: 3rem 0 4.5rem;
+    display: flex; align-items: flex-start;
+    padding: clamp(1rem, 1.8vw, 1.75rem) 0 clamp(2rem, 3vw, 3rem);
   }
   .inner { grid-template-columns: 0.8fr 1.2fr; gap: 3rem; align-items: start; }
   /* .photo {

@@ -49,7 +49,9 @@
 
 .card {
   display: grid; place-items: center; width: 100%; height: 100%;
-  padding: 12% 14%;
+  /* Les pourcentages de padding vertical sont calculés depuis la largeur :
+     sur ces cartes larges, ils réduisaient trop la hauteur utile des logos. */
+  padding: 0.6rem 0.75rem;
   overflow: hidden;
   background: var(--color-white); border-radius: 6px;
   box-shadow: 2px 3px 10px 5px rgb(15 39 67 / 28%);

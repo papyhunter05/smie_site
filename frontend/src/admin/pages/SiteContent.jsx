@@ -31,6 +31,7 @@ const FIELD_LABELS = {
   locations: 'Lieux SMIE', location: 'Lieu', phone: 'Téléphone', email: 'Adresse e-mail',
   mapEmbedSrc: 'Lien de la carte intégrée', legal: 'Mentions légales', name: 'Nom', accent: 'Complément du titre',
   latitude: 'Latitude', longitude: 'Longitude',
+  stockReferences: 'Références en stock',
   id: 'Identifiant', type: 'Type', orderIndex: 'Ordre d’affichage',
 }
 const FIELD_HINTS = {
@@ -39,6 +40,7 @@ const FIELD_HINTS = {
   mapEmbedSrc: 'Lien d’intégration fourni par Google Maps. Laissez vide pour ne pas afficher la carte.',
   latitude: 'Coordonnée nord-sud en degrés décimaux, par exemple -18.87476.',
   longitude: 'Coordonnée est-ouest en degrés décimaux, par exemple 47.513509.',
+  stockReferences: 'Nombre de références disponibles en stock.',
 }
 
 function labelFor(key) {

@@ -3,9 +3,9 @@
   padding: 3rem 0 6rem;               /* le fond blanc vient du body */
   --overlap: clamp(2rem, 6vw, 6rem);
 }
-.inner { display: grid; gap: 2rem; align-items: start; }
+.inner { position: relative; z-index: 2; display: grid; gap: 2rem; align-items: start; }
 
-.media { position: relative; z-index: 2; }   /* seule la photo passe au-dessus de la vague */
+.media { position: relative; z-index: 2; }
 
 .text { max-width: 36rem; display: grid; gap: 1rem; font-size: 0.9rem; }
 .title {

@@ -2,6 +2,7 @@
 
 export const company = {
   name: 'SMIE Sarl',
+  stockReferences: 494,
   email: 'commercial@smie.mg',
   phone: '+261 32 07 179 52',
   openingHours: {
@@ -32,7 +33,7 @@ function displayDays(days) {
 }
 function displayTime(value) {
   const [hour = '00', minute = '00'] = String(value ?? '').split(':')
-  return `${Number(hour)} h${Number(minute) ? ` ${minute}` : ''}`
+  return `${Number(hour)} h ${minute.padStart(2, '0')}`
 }
 function deriveSchedule(schedule, legacyFull = '', legacyShort = '') {
   if (!schedule?.opensAt || !schedule?.closesAt || !Array.isArray(schedule.openDays)) {

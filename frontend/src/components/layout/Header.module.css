@@ -3,6 +3,7 @@
 .topbarInner { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
 .topbarInner a { display: inline-flex; align-items: center; gap: 0.4rem; }
 .contacts { display: flex; align-items: center; gap: 1.25rem; }
+.contacts a[href^="mailto:"] { white-space: nowrap; }
 .socials { display: flex; gap: 0.75rem; font-size: 0.9rem; }
 
 /* ---------- Header ---------- */

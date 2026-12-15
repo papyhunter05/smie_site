@@ -1,4 +1,3 @@
-import { LuMail } from 'react-icons/lu'
 import { FaWhatsapp } from 'react-icons/fa6'
 import Container from '../ui/Container.jsx'
 import Reveal from '../ui/Reveal.jsx'
@@ -39,7 +38,6 @@ export default function RetailBand({ variant = 'food' }) {
           </Reveal>
 
           <Reveal delay={3} className={styles.actions}>
-            <Button to="/contact" variant="green" icon={<LuMail aria-hidden="true" />}>Contactez-nous</Button>
             <Button href={company.whatsappHref} variant="dark" icon={<FaWhatsapp aria-hidden="true" />}
                     target="_blank" rel="noopener noreferrer">
               Contacter un conseiller

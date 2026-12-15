@@ -1,4 +1,4 @@
-import { LuMail, LuArrowRight } from 'react-icons/lu'
+import { LuArrowRight } from 'react-icons/lu'
 import Container from '../ui/Container.jsx'
 import Reveal from '../ui/Reveal.jsx'
 import Button from '../ui/Button.jsx'
@@ -46,9 +46,6 @@ export default function TroppoBuonoSection() {
           </Reveal>
 
           <Reveal delay={3} className={styles.actions}>
-            <Button to="/contact" variant="green" icon={<LuMail aria-hidden="true" />}>
-              Contactez-nous
-            </Button>
             <Button to="/troppo-buono" variant="dark">
               Tous les produits Troppo Buono, avec filtre <LuArrowRight aria-hidden="true" />
             </Button>

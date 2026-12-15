@@ -1,4 +1,4 @@
-import { LuMapPin, LuMail } from 'react-icons/lu'
+import { LuMapPin } from 'react-icons/lu'
 import { FaWhatsapp } from 'react-icons/fa6'
 import Container from '../ui/Container.jsx'
 import Button from '../ui/Button.jsx'
@@ -66,9 +66,6 @@ export default function Hero({
           )}
 
           <div className={styles.actions}>
-            <Button to="/contact" variant="green" icon={<LuMail aria-hidden="true" />}>
-              Contactez-nous
-            </Button>
             <Button href={company.whatsappHref} variant="dark" icon={<FaWhatsapp aria-hidden="true" />}
                     target="_blank" rel="noopener noreferrer">
               Contacter un conseiller
