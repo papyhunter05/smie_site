@@ -100,8 +100,8 @@
   .introPanel {
     position: relative; display: flow-root; margin-bottom: 1rem; padding: 1rem;
     border: 0; border-radius: 10px;
-    background: radial-gradient(ellipse at center, rgb(238 245 249 / 0.94) 30%, rgb(238 245 249 / 0.68) 68%, rgb(238 245 249 / 0.28) 86%, transparent 100%);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    background: rgb(238 245 249 / 0.8);
+    box-shadow: 12px 0px 17px 13px rgb(238 245 249 / 0.8);
   }
   .media {
     position: absolute; z-index: 0; top: 1rem; right: 0; left: auto;

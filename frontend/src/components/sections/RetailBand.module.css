@@ -29,8 +29,8 @@
   .text { position: relative; z-index: 1; }
   .introPanel {
     display: flow-root; padding: 1rem; border: 0; border-radius: 10px;
-    background: radial-gradient(ellipse at center, rgb(4 158 239 / 0.94) 30%, rgb(4 158 239 / 0.68) 68%, rgb(4 158 239 / 0.28) 86%, transparent 100%);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    background: rgb(4 158 239 / 0.8);
+    box-shadow: 12px 0 17px 13px rgb(4 158 239 / 0.8);
   }
   .media {
     position: absolute; z-index: 0; top: 1rem; right: 0; left: auto;

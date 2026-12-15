@@ -57,8 +57,8 @@
   .content { position: relative; z-index: 2; }
   .introPanel {
     display: flow-root; padding: 1rem; border: 0; border-radius: 10px;
-    background: radial-gradient(ellipse at center, rgb(4 158 239 / 0.94) 30%, rgb(4 158 239 / 0.68) 68%, rgb(4 158 239 / 0.28) 86%, transparent 100%);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    background: rgb(4 158 239 / 0.8);
+    box-shadow: 12px 12px 17px 13px rgb(4 158 239 / 0.8);
   }
 }
 
