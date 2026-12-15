@@ -27,9 +27,9 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.status(204).end()
   next()
 })
+app.get(['/health', '/api/health'], (req, res) => res.status(200).json({ status: 'ok' }))
 app.use(express.json({ limit: '2mb' }))
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
 app.use('/api/auth', authRoutes)
 app.use('/api/marques', brandRoutes)
 app.use('/api/produits', productRoutes)

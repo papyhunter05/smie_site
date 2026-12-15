@@ -6,7 +6,7 @@ services:
     rootDir: .
     buildCommand: cd backend && npm ci
     startCommand: cd backend && npm run seed && npm start
-    healthCheckPath: /api/health
+    healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
         value: 22.13.0
